@@ -5,22 +5,26 @@ keep `PROGRESS.md` consistent with it.
 
 ## Members
 
-| Member | GitHub | Primary area | Secondary area | Weekly commitment |
+| Member | GitHub | Role | Primary area | Secondary area |
 | --- | --- | --- | --- | --- |
-| TODO (A) | @TODO | | | TODO |
-| TODO (B) | @TODO | | | TODO |
-| TODO (C) | @TODO | | | TODO |
+| Weican Ye | @ue-wcyyy | Team leader | Proposal, agent, tracing/evaluation, CI, integration | Review across packages |
+| Mohammed Parvez | handle pending | Member | Simulator, catalog and task data (lane A) | Baseline runner |
+| Akash Reddy | handle pending | Member | Constraint model, tests, UI (lane B) | Evaluation metrics |
+
+Split agreed on 2026-12-06; the week-by-week breakdown is in
+[plan-2026-12-07.md](plan-2026-12-07.md). Two GitHub handles are still missing — fill them in once
+the collaborator invites are accepted, and keep this table and the README team table in sync.
 
 ## Work packages
 
 | Package | Description | Owner | Backup |
 | --- | --- | --- | --- |
-| Simulator & catalog | Store state, actions, observations, seeds, snapshots | TODO | TODO |
-| Constraint model | Goal parsing, checklist, product validation | TODO | TODO |
-| Agent | Planner, policy, tool layer, bounded replanning | TODO | TODO |
-| UI | Goal entry, checklist, status, comparison, cart review, replay | TODO | TODO |
-| Tracing & evaluation | Trace format, metrics, batch runner, report tables | TODO | TODO |
-| Docs & demo | Proposal, README, report, presentation, demo script | TODO | TODO |
+| Simulator & catalog | Store state, actions, observations, seeds, snapshots | Mohammed Parvez | Akash Reddy |
+| Constraint model | Goal parsing, checklist, product validation | Akash Reddy | Weican Ye |
+| Agent | Planner, policy, tool layer, bounded replanning | Weican Ye | Akash Reddy |
+| UI | Goal entry, checklist, status, comparison, cart review, replay | Akash Reddy | Mohammed Parvez |
+| Tracing & evaluation | Trace format, metrics, batch runner, report tables | Weican Ye | Mohammed Parvez |
+| Docs & demo | Proposal, README, report, presentation, demo script | Weican Ye | all three |
 
 ## Collaboration rules
 
