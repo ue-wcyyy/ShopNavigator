@@ -13,14 +13,15 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 - **Done:** created the repository skeleton (docs, `src/shopnavigator/` packages, `data/`,
   `evaluation/`, `tests/`, CI workflow, issue/PR templates); started the proposal outline and the
   five user journeys.
-- **Contributors:** TODO (member A / B / C — split below once roles are agreed)
+- **Contributors:** Weican Ye (repository skeleton and docs); team split agreed 2026-12-06 — see
+  `docs/team-and-roles.md`.
 - **Experiments / results:** none yet.
 - **Design changes:** none yet.
 - **Obstacles:** WebShop upstream setup (older Python/Java, downloaded indexes) — decision pending
   between the 1,000-product small mode and a recreated tiny local store.
 - **Fixes:** n/a.
-- **Links:** TODO — first commit / issue numbers.
-- **Next:** agree stack and roles → fill `docs/proposal.md` → commit the proposal before any code.
+- **Links:** `b53165e` (skeleton), `7400358` (team names in README); no issues or PRs yet.
+- **Next:** Monday 12-07 kickoff — the plan is `docs/plan-2026-12-07.md`.
 
 ## Entry template
 

@@ -76,9 +76,9 @@ are added, the last two commands are targets rather than working commands.
 
 | Member | Role | Owns |
 | --- | --- | --- |
-| Weican Ye | Team leader | TODO |
-| Mohammed Parvez | TODO | TODO |
-| Akash Reddy | TODO | TODO |
+| Weican Ye | Team leader | Proposal, agent, tracing & evaluation, CI, integration |
+| Mohammed Parvez | Member | Simulator, catalog and task data, baseline runner |
+| Akash Reddy | Member | Constraint model, tests, UI |
 
 All three members must be able to explain the whole system (see
 [docs/team-and-roles.md](docs/team-and-roles.md)).

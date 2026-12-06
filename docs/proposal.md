@@ -137,10 +137,11 @@ constraint and success tests.
 
 | Member | Primary ownership | Secondary | Deliverables |
 | --- | --- | --- | --- |
-| TODO (A) | | | |
-| TODO (B) | | | |
-| TODO (C) | | | |
+| Weican Ye (leader) | Proposal and docs, agent layer, tracing/evaluation, CI | Integration and review | `docs/proposal.md`, planner/policy/tools, trace format, CI workflow, evaluation report |
+| Mohammed Parvez | Environment: simulator store, catalog, task data, baseline runner | UI | Store and action layer, `data/processed/`, `data/tasks/`, baseline numbers |
+| Akash Reddy | Constraint model: parser, checker, tests | UI, evaluation metrics | `constraints/`, ≥15 unit tests, constraint-aware selection logic |
 
-Work packages to distribute: simulator/catalog, constraint model, agent planner/policy, UI,
-tracing/replay, evaluation harness, report and demo. All three members must be able to explain the
-full system during the final presentation.
+The split was fixed on 2026-12-06 and is kept in sync with
+[team-and-roles.md](team-and-roles.md); the week-by-week breakdown is in
+[plan-2026-12-07.md](plan-2026-12-07.md). All three members must be able to explain the full system
+during the final presentation, and any member may be questioned on any part of it.
