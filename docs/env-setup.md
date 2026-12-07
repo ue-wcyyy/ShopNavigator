@@ -189,7 +189,7 @@ package versions, timings, disk usage, every error and its fix. In
 - [x] `conda activate webshop` gives Python 3.11.x
 - [x] `pip install -r requirements-webshop.txt` finishes without building C extensions
 - [x] `en_core_web_sm` loads
-- [ ] three data files present with recorded SHA256
+- [x] three data files present with recorded SHA256
 - [x] `python scripts/verify_data.py --data-dir …` passes all six checks
 - [x] `search_engine/resources_1k/documents.jsonl` has ≈1,000 lines
 - [x] `python scripts/build_index.py` runs on a clean env without Java
