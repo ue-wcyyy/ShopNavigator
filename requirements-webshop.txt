@@ -1,0 +1,31 @@
+# Runtime for the upstream WebShop 1,000-product environment, on Python 3.11.
+#
+# Upstream's 2022 pins (numpy 1.22, spaCy 3.3, gym 0.24, pyserini 0.17) no longer install on any
+# supported Python: pyserini pulls nmslib (no Windows wheel) and spaCy 3.3 pins Cython builds
+# (cymem / murmurhash) that have no cp38 wheels any more. The upstream *code* is unchanged; only the
+# library versions move forward.
+#
+#   conda create -n webshop python=3.11 -y
+#   conda activate webshop
+#   pip install -r requirements-webshop.txt
+#   python -m spacy download en_core_web_sm
+#
+# Deliberately absent:
+#   torch        -> imported by web_agent_site for image features only; our compat shim stubs it
+#   pyserini     -> replaced by the in-repo BM25 shim (src/shopnavigator/simulator/webshop_bm25.py)
+#   transformers -> only the paper's baseline models need it
+# Install torch from https://download.pytorch.org/whl/cpu only if you call get_image().
+
+numpy==1.26.4
+pandas==2.2.3
+gym==0.26.2
+beautifulsoup4==4.12.3
+Flask==3.0.3
+cleantext==1.1.4
+rank_bm25==0.2.2
+rich==13.9.4
+tqdm==4.67.1
+thefuzz==0.22.1
+selenium==4.25.0
+spacy==3.7.5
+gdown>=5.1,<6

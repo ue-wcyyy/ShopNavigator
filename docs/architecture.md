@@ -45,8 +45,19 @@ constraint parser ──► checklist (editable by user)
 4. **Everything is replayable.** Each run stores the initial seed, actions, observations digest and
    costs so a reviewer can reproduce it.
 
+## Decisions
+
+- **Text action space, not a browser.** We drive the upstream `WebAgentTextEnv` (gym, `observation_mode='text'`)
+  instead of a Playwright/HTML agent: it returns the real observation space and the real reward
+  function without browser automation, and it is the mode the paper evaluates agents in. See
+  [env-setup.md](env-setup.md).
+- **Window-native process, Java-free retrieval.** Upstream imports `pyserini` at module load, and
+  `pyserini==0.17` needs Java plus `nmslib` (no Windows wheel). We therefore register a stub
+  `pyserini.search.lucene` whose `LuceneSearcher` is a BM25 implementation over the same
+  `resources_1k/documents.jsonl`, so the upstream code path — and its reward — runs unchanged on a
+  plain Python 3.8 install. Trade-off documented in [limitations.md](limitations.md).
+
 ## Open questions
 
-- Text action space vs browser-driven (Playwright) navigation? — decide in the `v0.1` pilot.
 - Streamlit vs FastAPI + small frontend? — decide before `v0.2`.
 - How much of the reason text comes from the model vs a template filled from the checklist?

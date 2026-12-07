@@ -90,12 +90,14 @@ All three members must be able to explain the whole system (see
 - [docs/evaluation-plan.md](docs/evaluation-plan.md) — baselines, metrics, test sets
 - [docs/user-journeys.md](docs/user-journeys.md) — five end-to-end journeys
 - [docs/data-and-license.md](docs/data-and-license.md) — dataset access and licence review
+- [docs/env-setup.md](docs/env-setup.md) — WebShop small-mode environment runbook
 - [docs/api-cost-budget.md](docs/api-cost-budget.md) — cost assumptions and hard caps
 - [docs/limitations.md](docs/limitations.md) · [docs/roadmap.md](docs/roadmap.md)
 
 ## Data and secrets
 
-Upstream dataset: [WebShop](https://github.com/princeton-nlp/WebShop) — the original setup targets
-older Python/Java and downloads indexes, so the plan is the 1,000-product small mode or a faithfully
-recreated tiny local store. **Never commit** API keys, `.env` files, private data or restricted
+Upstream dataset: [WebShop](https://github.com/princeton-nlp/WebShop) (MIT). Decision: the
+**1,000-product small mode** runs **natively on Windows** (Python 3.8 via conda) against the upstream
+code, with a small BM25 shim replacing the Java/Lucene retriever — runbook in
+[docs/env-setup.md](docs/env-setup.md). **Never commit** API keys, `.env` files, private data or
 dataset copies; see [docs/data-and-license.md](docs/data-and-license.md) and `.gitignore`.

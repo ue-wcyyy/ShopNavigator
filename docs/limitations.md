@@ -12,6 +12,8 @@ Living document — updated as evidence arrives. The final version must accompan
 
 | Area | Limitation | How we will check |
 | --- | --- | --- |
+| Retrieval fidelity | Our BM25 shim (k1=1.5, b=0.75, no stemming) replaces Lucene BM25 with an English analyzer, so the top-50 list can differ from upstream | Measure top-10 overlap against a Lucene run on sample queries, once/if a Linux box is available |
+| Dependency drift | Upstream targets Python 3.8 with 2022 pins; we run 3.11 with `requirements-webshop.txt` and a stubbed `torch` (image features unavailable) | Upstream code is unmodified; if a behaviour differs, bisect against the original pins on a Linux box |
 | Environment fidelity | A recreated tiny store may be easier than the real WebShop environment | Compare task difficulty and success rates; document the delta |
 | Catalog scale | 100–1,000 products is far smaller than a real store | Report success per constraint complexity, not just an average |
 | Language | Goals in one language only (TODO: which) | State the supported input language explicitly |
