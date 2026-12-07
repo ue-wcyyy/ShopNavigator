@@ -24,8 +24,24 @@ Setup runbook: [env-setup.md](env-setup.md).
 | `items_ins_v2_1000.json` | Per-product attributes used for goal checking | No — `data/raw/` |
 | `items_human_ins.json` | Human instructions that become task goals | No — `data/raw/` |
 
-Record the SHA256 of each file in `PROGRESS.md` when downloaded; that hash is the reproducibility
-anchor for every later result.
+The hashes below are the reproducibility anchor: the data itself is never committed, so a matching
+hash is what proves a later run used the same bytes.
+
+## Provenance (recorded 2026-12-07)
+
+| Item | Value |
+| --- | --- |
+| Upstream code | `princeton-nlp/WebShop` @ `64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd` |
+| Official data source | Google Drive IDs from `setup.sh` — **all 404 on 2026-12-07**, unusable |
+| Source actually used | `https://huggingface.co/datasets/YWZBrandon/webshop-data` (mirror of the same three files) |
+| `items_shuffle_1000.json` | `SHA256 30A4765C3A327AF72D9A9A95A6B2486D516F0FA1D3ECD83681901CE82A21B269` |
+| `items_ins_v2_1000.json` | `SHA256 F88A36314A397B53B3D9C3FA5878E5F7B26D35019A51EC83FBEDECA61A948F6F` |
+| `items_human_ins.json` | `SHA256 CF78667548A71786E1D9049C24B802E48E1084AD4BB021CAE56CE1F6D96954A3` |
+| Verified by | `scripts/verify_data.py` (6 checks, 1,000 products / 1,000 attribute entries / 10,136 instruction ASINs) |
+
+Anyone re-running the project must download these three files, check the hashes above, and then run
+`scripts/verify_data.py`. A mismatch means a different copy of the data, and every later number is
+then incomparable.
 
 ## Known setup friction
 

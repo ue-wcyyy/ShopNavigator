@@ -25,10 +25,11 @@ changes · obstacles · fixes · links to commits / issues / PRs.
   turned into `ModuleNotFoundError: shopnavigator`; fixed by running `scripts/smoke_test.py` as a file.
 - **Fixes:** `--webshop-home` added to `check_env.py`; the human-instruction wording in
   `verify_data.py` corrected; runbook step 7 no longer uses a heredoc.
-- **Links:** commit pending.
-- **Next:** record the upstream commit SHA and the three data SHA256s (only open items in the A1
-  checklist), then build the `Store` adapter over `WebAgentTextEnv`
-  (`search` / `open_product` / `select_option` / `add_to_cart`).
+- **Links:** upstream `64fa2a5c15c7daa698b9ac93f5bb5437b634c9bd`; the three data SHA256 values and
+  the mirror URL are in [data-and-license.md](docs/data-and-license.md#provenance-recorded-2026-12-07).
+- **Next:** build the `Store` adapter over `WebAgentTextEnv`
+  (`search` / `open_product` / `select_option` / `add_to_cart`), then the 10-task set and the reactive
+  baseline.
 
 ### 2026-12-07 — Upstream data links are dead; mirror + integrity check
 
