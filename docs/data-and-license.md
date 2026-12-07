@@ -9,23 +9,40 @@ Required by the proposal checklist: dataset access, licence review and what we d
 | Dataset / environment | WebShop |
 | Source | <https://github.com/princeton-nlp/WebShop> |
 | Task type | Simulated e-commerce product search with a navigable storefront |
-| Scale | Full setup is heavy; the brief points to the 1,000-product small mode or a faithful tiny local store |
-| Licence | **TODO — verify the upstream repository licence and record it here verbatim** |
-| Access | Public GitHub repository; no application form |
-| Redistribution | **TODO — decide what derived artifacts may live in this repo** |
+| Scale | Small mode: **1,000 products + ≈6,910 human instructions**; full set is 1.18 M products, 12,087 instructions, ≈5.7 GB |
+| Licence | **MIT** — "Copyright (c) 2023 Princeton Natural Language Processing" ([LICENSE.md](https://github.com/princeton-nlp/WebShop/blob/master/LICENSE.md)) |
+| Access | Upstream code is public; the three data files' Google Drive IDs are **dead — HTTP 404, verified 2026-12-07** — so the files come from a public Hugging Face mirror (`YWZBrandon/webshop-data`) and are validated by `scripts/verify_data.py` |
+| Redistribution | Upstream **code**: MIT, we keep the copyright notice and link back. Upstream **data**: not redistributed by us — downloaded into `data/raw/` (git-ignored); only file names and SHA256 are committed |
+
+Setup runbook: [env-setup.md](env-setup.md).
+
+## Data files (small mode)
+
+| File | Role | Committed? |
+| --- | --- | --- |
+| `items_shuffle_1000.json` | 1,000 product records (title, description, pricing, options) | No — `data/raw/` |
+| `items_ins_v2_1000.json` | Per-product attributes used for goal checking | No — `data/raw/` |
+| `items_human_ins.json` | Human instructions that become task goals | No — `data/raw/` |
+
+Record the SHA256 of each file in `PROGRESS.md` when downloaded; that hash is the reproducibility
+anchor for every later result.
 
 ## Known setup friction
 
-The original environment targets older Python and Java and downloads product indexes. Before the
-project is approved we must check that the environment runs. Options, in order of preference:
+The original environment targets Python 3.8, Java 11 and Linux-style shell scripts, and the data
+lives behind Google Drive links. The full runbook, including the exact commands and the two
+shortcuts we take (skip `torch`/`transformers`, replace the Java/Lucene index with an in-repo BM25
+retriever), is [env-setup.md](env-setup.md).
 
-1. Upstream **small mode (1,000 products)** if it installs within a time-boxed pilot.
-2. **Recreated tiny local store** (e.g. 100–300 products) with the same action semantics and
-   observation format, if upstream setup is too brittle.
-3. Fixed **snapshot** of catalog + tasks with recorded seeds, so every result is reproducible.
+Fallback ladder if the pilot fails:
 
-Whichever option is chosen: document the exact commands, versions and seeds in `README.md` and log
-the decision in `PROGRESS.md`.
+1. **Windows-native small mode** with the BM25 shim — the current plan.
+2. Same data files but a **recreated tiny local store** (100–300 products) if the upstream
+   `WebAgentTextEnv` cannot be imported at all.
+3. Linux/WSL + upstream `setup.sh` — only if we later need the real Lucene ranking.
+
+Whichever option is chosen: document the exact commands, versions and seeds, and log the decision in
+`PROGRESS.md`.
 
 ## Repository data policy
 

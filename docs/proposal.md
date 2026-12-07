@@ -81,11 +81,15 @@ them.
 ## 6. Dataset and licence review
 
 - Upstream: **WebShop** — <https://github.com/princeton-nlp/WebShop>.
-- Known friction: the original setup targets older Python and Java and downloads product indexes.
-- Planned approach: the **1,000-product small mode**, or a faithfully recreated **tiny local store**
-  if the upstream environment cannot be reproduced quickly (decision + evidence go in `PROGRESS.md`).
-- Licence: TODO — record the upstream licence, what we redistribute (catalog subsets? derived task
-  files?) and what stays local. Details in [data-and-license.md](data-and-license.md).
+- Known friction: the original setup targets Python 3.8, Java 11 and bash scripts, and the data sits
+  behind Google Drive links.
+- Decision: the **1,000-product small mode** on **native Windows** (Python 3.8 via conda), using the
+  upstream `WebAgentTextEnv` so the reward function and observation space stay authentic. Upstream's
+  bash/Java/Lucene stack is replaced by a small in-repo BM25 retriever over the same documents — see
+  [env-setup.md](env-setup.md) and the deviation note in [limitations.md](limitations.md). Evidence
+  and timings go in `PROGRESS.md`.
+- Licence: **MIT** (Princeton NLP). We redistribute no upstream data; see
+  [data-and-license.md](data-and-license.md).
 - Never commit: restricted dataset copies, scraped pages, API keys, `.env`.
 
 ## 7. Architecture
