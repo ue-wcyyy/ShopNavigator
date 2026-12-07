@@ -8,6 +8,28 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-07 — Environment verified end to end (lane A1)
+
+- **Done:** the WebShop small mode runs on Windows + Python 3.11 with **no Java**: `verify_data.py`
+  passes all six checks, `build_index.py` wrote 1,000 search documents, `check_env.py` reports
+  Python 3.11.18 with `gym` / `spacy` / `selenium` / `flask` importable, and `smoke_test.py` completed
+  reset → `search[red shoes]` (50 results) → click a product → `click[buy now]` (`done=True`).
+- **Contributors:** Weican Ye (scripts, shims, runbook); pilot executed on the shared Windows machine.
+- **Experiments / results:** `Loaded 6910 goals`; a search returns 50 results; the purchased product did
+  not match the synthetic goal, so **reward = 0.0** — expected for a scripted non-optimal episode; the
+  point was that the reward path executes at all. Data: 1,000 products, 1,000 attribute entries,
+  10,136 instruction ASINs, 13 of the 1,000 products carry MTurk instructions (synthetic goals are the
+  default).
+- **Design changes:** none — the BM25 + `torch` stub route is confirmed working.
+- **Obstacles:** Windows PowerShell pipes stdin as ASCII, so an inline heredoc with the Chinese path
+  turned into `ModuleNotFoundError: shopnavigator`; fixed by running `scripts/smoke_test.py` as a file.
+- **Fixes:** `--webshop-home` added to `check_env.py`; the human-instruction wording in
+  `verify_data.py` corrected; runbook step 7 no longer uses a heredoc.
+- **Links:** commit pending.
+- **Next:** record the upstream commit SHA and the three data SHA256s (only open items in the A1
+  checklist), then build the `Store` adapter over `WebAgentTextEnv`
+  (`search` / `open_product` / `select_option` / `add_to_cart`).
+
 ### 2026-12-07 — Upstream data links are dead; mirror + integrity check
 
 - **Done:** checked `setup.sh`'s three Google Drive IDs — all return HTTP 404 "the file does not
