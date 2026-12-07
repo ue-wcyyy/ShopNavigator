@@ -53,6 +53,10 @@ Undo with `conda init --reverse`. Without any configuration, the Start-menu entr
 **Anaconda Prompt (miniconda3)** already has conda initialised, and
 `conda run -n webshop <cmd>` works without activating anything.
 
+`conda init` activates `base` in every new shell (the `(base)` prompt prefix). Leave it with
+`conda deactivate`, or stop the automatic activation with
+`conda config --set auto_activate_base false` and activate `webshop` explicitly when needed.
+
 ### 1. Create the environment (README step 4, on a supported Python)
 
 ```powershell
@@ -182,15 +186,15 @@ package versions, timings, disk usage, every error and its fix. In
 
 ## Definition of done for lane A1
 
-- [ ] `conda activate webshop` gives Python 3.11.x
-- [ ] `pip install -r requirements-webshop.txt` finishes without building C extensions
-- [ ] `en_core_web_sm` loads
+- [x] `conda activate webshop` gives Python 3.11.x
+- [x] `pip install -r requirements-webshop.txt` finishes without building C extensions
+- [x] `en_core_web_sm` loads
 - [ ] three data files present with recorded SHA256
-- [ ] `python scripts/verify_data.py --data-dir …` passes all six checks
-- [ ] `search_engine/resources_1k/documents.jsonl` has ≈1,000 lines
-- [ ] `python scripts/build_index.py` runs on a clean env without Java
-- [ ] `python scripts/check_env.py --webshop-home …` reports every check as `[PASS]`
-- [ ] smoke test prints an instruction and product cards for `search[...]`
+- [x] `python scripts/verify_data.py --data-dir …` passes all six checks
+- [x] `search_engine/resources_1k/documents.jsonl` has ≈1,000 lines
+- [x] `python scripts/build_index.py` runs on a clean env without Java
+- [x] `python scripts/check_env.py --webshop-home …` reports every check as `[PASS]`
+- [x] smoke test prints an instruction and product cards for `search[...]`
 - [ ] a 20-step random rollout completes without exception
 - [ ] timings, disk usage and errors logged in `PROGRESS.md`
 
