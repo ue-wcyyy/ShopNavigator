@@ -3,6 +3,9 @@
 For a teammate with a clean Windows 10/11 machine. About 30 minutes, mostly downloads. Everything
 here was executed on 2026-12-14 and produced the numbers at the bottom.
 
+> **Paths:** `X:` is a placeholder for any drive or folder where you keep your projects (for example
+> `C:` or `D:`). Nothing in the code depends on that letter.
+
 ## 0. You need
 
 - Windows 10/11, **Miniconda** installed (see [env-setup.md](env-setup.md) step 0 if `conda` is not
@@ -114,7 +117,7 @@ setx SHOPNAV_WEBSHOP_HOME "X:\webshop"
 | --- | --- | --- |
 | `conda` is not recognised | Miniconda not initialised | `& "$env:USERPROFILE\miniconda3\shell\condabin\conda-hook.ps1"; conda init powershell`, reopen the window |
 | `No module named 'gym'` (or spacy/selenium/flask) | running in `(base)` | `conda activate webshop` — the scripts now print this hint instead of a traceback |
-| `ModuleNotFoundError: shopnavigator` | wrong folder, or a Chinese path piped through PowerShell stdin | run from `X:\ShopNavigator`; never pipe code via `python -` |
+| `ModuleNotFoundError: shopnavigator` | wrong folder, or a non-ASCII path piped through PowerShell stdin | run from `X:\ShopNavigator`; never pipe code via `python -` |
 | `Can't find model 'en_core_web_sm'` | model not downloaded in this env | `python -m spacy download en_core_web_sm` |
 | `resources_1k/documents.jsonl` missing | documents not built | `python scripts/build_index.py --webshop-home …` |
 | `Gym has been unmaintained since 2022…` | gym banner, harmless with numpy 1.26 | ignore |

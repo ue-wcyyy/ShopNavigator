@@ -1,7 +1,8 @@
 # Environment setup — WebShop small mode on Windows (no WSL)
 
-Lane A deliverable (Mohammed, 4 h timebox). Status: **not executed yet** — every command below was
-checked against the upstream source on 2026-12-06.
+Lane A deliverable (Mohammed, 4 h timebox). Status: **executed 2026-12-07** on Windows + Python 3.11 —
+results in [PROGRESS.md](../PROGRESS.md). Every command below was checked against the upstream source
+on 2026-12-06.
 
 ## Decision
 
@@ -12,6 +13,9 @@ checked against the upstream source on 2026-12-06.
 | Python | **3.11 via Miniconda** | 3.8 is end-of-life and upstream's 2022 pins no longer build; 3.11 is the newest version every needed wheel supports |
 | Retrieval | **BM25 shim in this repo** (`src/shopnavigator/simulator/webshop_bm25.py`) | upstream needs Java + Lucene; see below |
 | Upstream code | cloned to `X:\webshop`, **outside this repo**, pinned commit | third-party code and 300 MB of data must not enter our history |
+
+`X:` is a placeholder for the drive or folder where you keep your projects (any letter works — the
+examples were written on `D:`). Every command in this file is copy-paste ready once you substitute it.
 
 ## Why we do not run `setup.sh`
 
