@@ -8,6 +8,23 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-14 — L5 reproducibility passes; run guide for teammates
+
+- **Done:** re-ran the baseline into `runs/v0.1b/` and compared it with `runs/v0.1/`:
+  `compare_runs.py` printed `identical: 10 tasks — same success, reward, violations, actions`
+  (1/10 success, mean reward 0.2445, mean steps 5.20, 49 violations). Wrote
+  [docs/run-guide.md](docs/run-guide.md) — from a fresh machine to a baseline number, with the common
+  failure table — and pointed the README quick start at it.
+- **Contributors:** Weican Ye (run guide, README).
+- **Experiments / results:** two runs with the same seed on the same machine and data hashes are
+  identical task by task. A fresh-clone run is still open (same machine so far).
+- **Design changes:** none.
+- **Obstacles:** none.
+- **Fixes:** README no longer describes the pre-v0.1 `venv`/`streamlit` path as the primary setup.
+- **Links:** commit pending.
+- **Next:** Mohammed and Akash reproduce the environment from the run guide; then the constraint
+  model and the curated 10-task set.
+
 ### 2026-12-14 — First reactive-baseline numbers (L4)
 
 - **Done:** ran the reactive baseline over 10 seed-sampled goals:

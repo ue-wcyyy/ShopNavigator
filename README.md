@@ -55,22 +55,24 @@ Free-form LLM text is never treated as proof of task success — the simulator s
 | `scripts/` | Data preparation and demo CLI |
 | `.github/` | CI workflow, issue/PR templates |
 
-## Quick start (target — commands become live in `v0.1`)
+## Quick start
 
-```bash
-git clone <repo-url>
-cd ShopNavigator
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env          # add your own API key; .env is git-ignored
-pytest -q
-streamlit run app.py
+A teammate with a clean Windows machine can follow [docs/run-guide.md](docs/run-guide.md) end to end
+(~30 min, mostly downloads). Short version:
+
+```powershell
+conda create -n webshop python=3.11 -y
+conda activate webshop
+cd X:\ShopNavigator
+pip install -r requirements-webshop.txt
+python -m spacy download en_core_web_sm
+python scripts/check_env.py --webshop-home "X:\webshop"
+python scripts/run_baseline.py --webshop-home "X:\webshop" --goals 10 --seed 42 --out runs/v0.1
 ```
 
-Runtime dependencies (UI framework, LLM client) are deliberately not pinned yet — see the `TODO` in
-`pyproject.toml` and the open questions in [docs/architecture.md](docs/architecture.md). Until they
-are added, the last two commands are targets rather than working commands.
+The upstream WebShop checkout is expected at `X:\webshop` (see the guide); the UI
+(`streamlit run app.py`) and the LLM planner land in v0.2, and their runtime dependencies are not pinned
+yet — see the `TODO` in `pyproject.toml`.
 
 ## Team
 
@@ -86,6 +88,7 @@ All three members must be able to explain the whole system (see
 ## Documentation
 
 - [docs/proposal.md](docs/proposal.md) — the required first commit
+- [docs/run-guide.md](docs/run-guide.md) — from a fresh machine to a baseline number
 - [docs/plan.md](docs/plan.md) — current order of work (rolling, no fixed dates)
 - [docs/architecture.md](docs/architecture.md) — components and data flow
 - [docs/evaluation-plan.md](docs/evaluation-plan.md) — baselines, metrics, test sets
