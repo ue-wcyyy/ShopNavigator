@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from shopnavigator.agent.policy import ReactivePolicy
-from shopnavigator.evaluation.metrics import constraint_violations, summarize
+from shopnavigator.evaluation.metrics import compare_runs, constraint_violations, summarize
 
 
 class FakeStore:
@@ -81,3 +81,45 @@ def test_summarize_and_violations() -> None:
     goal = {"attributes": ["a", "b", "c", "d"], "goal_options": {"size": "large"}}
     info = {"r_att": 0.5, "r_option": 0.0, "r_price": True}
     assert constraint_violations(goal, info) == 3
+
+
+def test_compare_runs_ignores_timings_and_flags_differences() -> None:
+    base = {
+        "runs": [
+            {
+                "task": 1,
+                "success": False,
+                "reward": 0.5,
+                "violations": 2,
+                "steps": [{"action": "search"}],
+            }
+        ]
+    }
+    same = {
+        "runs": [
+            {
+                "task": 1,
+                "success": False,
+                "reward": 0.5,
+                "violations": 2,
+                "steps": [{"action": "search"}],
+                "seconds": 9.9,
+            }
+        ]
+    }
+    assert compare_runs(base, same) == []
+
+    changed = {
+        "runs": [
+            {
+                "task": 1,
+                "success": True,
+                "reward": 1.0,
+                "violations": 2,
+                "steps": [{"action": "search"}],
+            }
+        ]
+    }
+    diffs = compare_runs(base, changed)
+    assert any("success" in diff for diff in diffs)
+    assert any("reward" in diff for diff in diffs)

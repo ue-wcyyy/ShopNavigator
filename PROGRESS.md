@@ -8,6 +8,25 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-14 — First reactive-baseline numbers (L4)
+
+- **Done:** ran the reactive baseline over 10 seed-sampled goals:
+  `python scripts/run_baseline.py --webshop-home … --goals 10 --seed 42 --out runs/v0.1`.
+  Added `compare_runs` plus `scripts/compare_runs.py` for the L5 reproducibility check (ignores
+  timings, compares task set, success, reward, violations and action sequence).
+- **Contributors:** Weican Ye (runner, compare tool).
+- **Experiments / results:** **1/10 success** (task 3, reward 1.0000), **mean reward 0.2445**,
+  mean steps 5.20, **49 violations**, 0.84 s. Per-task rewards: 0.1000, 0.0600, 1.0000, 0.0000,
+  0.5000, 0.2857, 0.0167, 0.3750, 0.0167, 0.0909. One full success proves the pipeline can win; the
+  spread is what a policy without constraint checking produces.
+- **Design changes:** none.
+- **Obstacles:** `gym` 0.26 prints a "unmaintained / NumPy 2.0" banner on every run — harmless with
+  numpy 1.26.4; mention it in the report so it is not mistaken for an error.
+- **Fixes:** none.
+- **Links:** `runs/v0.1/results.json` (git-ignored); commit pending.
+- **Next:** L5 (rerun + `compare_runs.py`), then the curated 10-task set (Mohammed) and the constraint
+  model (Akash); tag `v0.1` once the acceptance checklist passes.
+
 ### 2026-12-14 — Reactive baseline policy and L4 runner
 
 - **Done:** `src/shopnavigator/agent/policy.py` now has the B1 `ReactivePolicy` (search the goal's

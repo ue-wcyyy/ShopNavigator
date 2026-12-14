@@ -37,3 +37,23 @@ def constraint_violations(goal: dict, info: dict | None) -> int:
         unmatched_opts = len(options) - matched
     price_fail = 0 if info.get("r_price", True) else 1
     return unmatched_attrs + unmatched_opts + price_fail
+
+
+def compare_runs(first: dict, second: dict) -> list[str]:
+    """Return differences between two L4 result files, ignoring timings."""
+    first_runs = {run["task"]: run for run in first.get("runs", [])}
+    second_runs = {run["task"]: run for run in second.get("runs", [])}
+    diffs: list[str] = []
+    if sorted(first_runs) != sorted(second_runs):
+        diffs.append(f"different task sets: {sorted(first_runs)} vs {sorted(second_runs)}")
+        return diffs
+    for task in sorted(first_runs):
+        left, right = first_runs[task], second_runs[task]
+        for key in ("success", "reward", "violations"):
+            if left.get(key) != right.get(key):
+                diffs.append(f"task {task}: {key} {left.get(key)!r} != {right.get(key)!r}")
+        left_actions = [step.get("action") for step in left.get("steps", [])]
+        right_actions = [step.get("action") for step in right.get("steps", [])]
+        if left_actions != right_actions:
+            diffs.append(f"task {task}: actions {left_actions} != {right_actions}")
+    return diffs

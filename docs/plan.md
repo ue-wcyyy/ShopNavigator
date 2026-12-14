@@ -14,7 +14,7 @@ file whenever the team agrees on a new order of work.
 | 2 | 10 pilot tasks (7 feasible, 2 infeasible, 1 ambiguous) + 5 held out, each with seed and expected outcome from `verbose_info` | Mohammed | todo | every task reproduces in the env; `data/tasks/tasks.json` committed |
 | 3 | Constraint parser: goal text → checklist (budget / required / optional) | Akash | todo | 15 real WebShop goals parsed 10/10; missing budget returns `missing` |
 | 4 | Constraint checker + tests | Akash | todo | pure function; ≥15 unit tests pass alongside the existing 9 |
-| 5 | Baseline runner + reactive policy (B1) | Weican | **code in place 2026-12-14** — awaiting a real run | 10 tasks → one table (success, mean reward, violations, steps, runtime), failures listed |
+| 5 | Baseline runner + reactive policy (B1) | Weican | **done 2026-12-14** — 10 goals: 1/10 success, mean reward 0.2445, violations 49 | 10 tasks → one table, failures listed |
 | 6 | Proposal v1.0 | Weican | **done 2026-12-14** | [proposal.md](proposal.md) |
 | 7 | Test plan for v0.1 | Weican | **done 2026-12-14** | [v0.1-test-plan.md](v0.1-test-plan.md) |
 | 8 | Tag `v0.1` | Weican | todo | the acceptance checklist in the test plan passes |
