@@ -16,7 +16,6 @@ Import this module and call :func:`install` **before** importing ``web_agent_sit
 
 from __future__ import annotations
 
-import sys
 import importlib.util
 import sys
 import types
