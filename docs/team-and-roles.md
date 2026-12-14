@@ -11,9 +11,9 @@ keep `PROGRESS.md` consistent with it.
 | Mohammed Parvez | handle pending | Member | Simulator, catalog and task data (lane A) | Baseline runner |
 | Akash Reddy | handle pending | Member | Constraint model, tests, UI (lane B) | Evaluation metrics |
 
-Split agreed on 2026-12-06; the week-by-week breakdown is in
-[plan-2026-12-07.md](plan-2026-12-07.md). Two GitHub handles are still missing — fill them in once
-the collaborator invites are accepted, and keep this table and the README team table in sync.
+Split agreed on 2026-12-06; the current order of work is in [plan.md](plan.md). Two GitHub handles are
+still missing — fill them in once the collaborator invites are accepted, and keep this table and the
+README team table in sync.
 
 ## Work packages
 

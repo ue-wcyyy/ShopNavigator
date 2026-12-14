@@ -12,4 +12,5 @@ def test_package_is_importable() -> None:
 def test_src_layout_is_on_the_path() -> None:
     from shopnavigator.simulator import store
 
-    assert store.Store(seed=1).seed == 1
+    assert callable(store.Store)
+    assert callable(store.Store.reset)

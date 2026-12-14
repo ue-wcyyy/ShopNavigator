@@ -86,8 +86,10 @@ All three members must be able to explain the whole system (see
 ## Documentation
 
 - [docs/proposal.md](docs/proposal.md) — the required first commit
+- [docs/plan.md](docs/plan.md) — current order of work (rolling, no fixed dates)
 - [docs/architecture.md](docs/architecture.md) — components and data flow
 - [docs/evaluation-plan.md](docs/evaluation-plan.md) — baselines, metrics, test sets
+- [docs/v0.1-test-plan.md](docs/v0.1-test-plan.md) — how v0.1 is tested and accepted
 - [docs/user-journeys.md](docs/user-journeys.md) — five end-to-end journeys
 - [docs/data-and-license.md](docs/data-and-license.md) — dataset access and licence review
 - [docs/env-setup.md](docs/env-setup.md) — WebShop small-mode environment runbook

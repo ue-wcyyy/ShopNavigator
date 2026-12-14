@@ -8,6 +8,49 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-14 — Store adapter and L3 demo script
+
+- **Done:** replaced the `NotImplementedError` stubs that blocked L3:
+  `src/shopnavigator/simulator/store.py` is now a real adapter over `WebAgentTextEnv`
+  (`search` / `open_product` / `select_option` / `add_to_cart` / `back_to_search`, a `Snapshot` per
+  action with page, text, clickables, ASINs, product, chosen options, reward, `verbose_info`);
+  `scripts/run_demo.py` runs one task end to end (seed picks the goal, `--goal` pins a substring,
+  `--query` overrides the search keywords) and prints the evidence breakdown.
+- **Contributors:** Weican Ye (adapter, demo, tests).
+- **Experiments / results:** 6 new Store tests with a fake environment; full local suite **15 passed**
+  (BM25 4, compat 3, Store 6, smoke 2). First real-env run of `run_demo.py` (2026-12-14): seed 42
+  selects a jumpsuit goal, the reactive first-result path buys a swimsuit and scores **reward 0.4444**
+  (2/6 attributes, 1/2 options, price ok) — a partial result is the expected *baseline* outcome, not
+  an error; `--sweep` was added to buy every visible result and report the best reachable reward.
+- **Design changes:** the agent keeps the text-mode observation; the adapter reads structured details
+  from simulator state (`env.server.product_item_dict`, `user_sessions[session]`) and exposes the
+  reward breakdown as evidence. Invalid actions (target not clickable) are rejected without stepping.
+- **Obstacles:** none.
+- **Fixes:** L3 no longer raises `NotImplementedError`.
+- **Links:** commit pending.
+- **Next:** run `python scripts/run_demo.py --webshop-home … --seed 42` on the real env, then the
+  10-task set and the reactive baseline.
+
+### 2026-12-14 — Proposal v1.0 and the v0.1 test plan
+
+- **Done:** completed [docs/proposal.md](docs/proposal.md) — personas with real WebShop-format
+  instructions, FR-14/15, NFR-9/10, three-system baseline definition (B0 direct LLM / B1 reactive /
+  ours) with the `reward >= 0.999` success rule, milestone dates, expanded risk register. Added
+  [docs/v0.1-test-plan.md](docs/v0.1-test-plan.md): six test layers (L0–L5), the 10-task baseline
+  command, reproducibility procedure, acceptance checklist and failure playbook. Fixed the stale
+  "Python 3.8" line in the dataset section (now 3.11 + BM25 shim, matching what was verified on
+  2026-12-07). Replaced the dated week plan with a rolling [docs/plan.md](docs/plan.md); milestones
+  are now tagged when ready, final update target mid-January 2027.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** none new — environment unchanged since 2026-12-07; 9 unit tests still
+  pass.
+- **Design changes:** none.
+- **Obstacles:** none.
+- **Fixes:** proposal no longer contradicts the environment docs.
+- **Links:** commit pending.
+- **Next:** `Store` adapter, 10-task pilot set, reactive baseline (work order in
+  [docs/plan.md](docs/plan.md)).
+
 ### 2026-12-07 — Environment verified end to end (lane A1)
 
 - **Done:** the WebShop small mode runs on Windows + Python 3.11 with **no Java**: `verify_data.py`
