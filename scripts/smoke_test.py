@@ -21,7 +21,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from shopnavigator.simulator.webshop_compat import install  # noqa: E402
+from shopnavigator.simulator.webshop_compat import install, missing_runtime  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,6 +36,14 @@ def main(argv: list[str] | None = None) -> int:
 
     sys.path.insert(0, str(home))
     install()
+
+    missing = missing_runtime()
+    if missing:
+        print("missing runtime modules:", ", ".join(missing))
+        print(f"python {sys.version_info.major}.{sys.version_info.minor} — "
+              "expected the 'webshop' conda env (3.11)")
+        print("fix:  conda activate webshop   then rerun this script")
+        return 2
 
     from web_agent_site.envs import WebAgentTextEnv
 

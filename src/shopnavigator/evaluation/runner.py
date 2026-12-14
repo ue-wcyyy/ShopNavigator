@@ -1,13 +1,123 @@
-"""Batch evaluation runner.
+"""Batch evaluation runner (L4).
 
-TODO(v1.0): load a task split, run each system (direct LLM, reactive baseline, ours) with the same
-seeds, write raw results under ``evaluation/results/<date>/``, then emit the report tables.
-Enforce the per-task and per-run USD caps from ``configs/default.yaml``.
+    python scripts/run_baseline.py --webshop-home "X:/webshop" --goals 10 --seed 42
+
+Runs the reactive baseline over N goals picked deterministically by seed (or over an explicit task
+list passed with ``--tasks``) and writes ``<out>/results.json`` plus a printed summary table.
 """
 
 from __future__ import annotations
 
+import argparse
+import json
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+from shopnavigator.agent.policy import ReactivePolicy
+from shopnavigator.evaluation.metrics import constraint_violations, summarize
+from shopnavigator.simulator.store import Store
+from shopnavigator.simulator.webshop_compat import install, missing_runtime
+
+POLICIES = {"reactive": ReactivePolicy}
+
+
+def _load_indices(args: argparse.Namespace, total: int) -> list[int]:
+    if args.tasks:
+        tasks = json.loads(Path(args.tasks).read_text(encoding="utf-8"))
+        return [int(task["goal_index"]) for task in tasks]
+    indices = list(range(total))
+    random.Random(args.seed).shuffle(indices)
+    return indices[: min(args.goals, total)]
+
+
+def _print_row(position: int, result: dict) -> None:
+    goal = str(result.get("goal", ""))[:60]
+    print(
+        f"{position:>3}  {goal:<60} {result['reward']:>7.4f} "
+        f"{str(result['success']):>8} {len(result['steps']):>6}"
+    )
+
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point for ``python -m shopnavigator.evaluation.runner``."""
-    raise NotImplementedError("runner lands in v1.0 — see BACKLOG.md SN-007")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--webshop-home",
+        default=os.environ.get("SHOPNAV_WEBSHOP_HOME", "~/webshop"),
+        help="cloned WebShop repository",
+    )
+    parser.add_argument("--goals", type=int, default=10, help="number of goals to sample")
+    parser.add_argument("--seed", type=int, default=42, help="sampling seed")
+    parser.add_argument("--policy", default="reactive", choices=sorted(POLICIES))
+    parser.add_argument(
+        "--tasks",
+        default=None,
+        help="explicit task list JSON (items with goal_index); overrides --goals",
+    )
+    parser.add_argument("--out", default="runs/v0.1", help="output directory")
+    args = parser.parse_args(argv)
+
+    home = Path(args.webshop_home).expanduser().resolve()
+    if not (home / "web_agent_site").is_dir():
+        parser.error(f"{home} does not look like a WebShop checkout")
+
+    sys.path.insert(0, str(home))
+    install()
+    missing = missing_runtime()
+    if missing:
+        print("missing runtime modules:", ", ".join(missing))
+        print(f"python {sys.version_info.major}.{sys.version_info.minor} — "
+              "expected the 'webshop' conda env (3.11)")
+        print("fix:  conda activate webshop   then rerun this script")
+        return 2
+
+    from web_agent_site.envs import WebAgentTextEnv
+
+    env = WebAgentTextEnv(observation_mode="text", num_products=1000)
+    store = Store(env)
+    policy = POLICIES[args.policy]()
+    indices = _load_indices(args, len(env.server.goals))
+
+    print(f"policy={args.policy}  tasks={len(indices)}  seed={args.seed}")
+    print(f"{'#':>3}  {'goal':<60} {'reward':>7} {'success':>8} {'steps':>6}")
+
+    runs: list[dict] = []
+    started = time.perf_counter()
+    for position, index in enumerate(indices, 1):
+        store.reset(goal_index=index)
+        goal = store.goal()
+        t0 = time.perf_counter()
+        result = policy.run(store, goal)
+        result["task"] = index
+        result["goal"] = goal.get("instruction_text", "")
+        result["seconds"] = round(time.perf_counter() - t0, 2)
+        result["violations"] = constraint_violations(goal, result.get("reward_info"))
+        runs.append(result)
+        _print_row(position, result)
+    elapsed = round(time.perf_counter() - started, 2)
+
+    summary = summarize(runs)
+    summary["total_seconds"] = elapsed
+    summary["violations"] = sum(run["violations"] for run in runs)
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / "results.json"
+    target.write_text(
+        json.dumps({"summary": summary, "runs": runs}, indent=2), encoding="utf-8"
+    )
+
+    print("\n" + "=" * 70)
+    print(
+        f"tasks={summary['tasks']}  success={summary['success_rate']:.1%}  "
+        f"mean_reward={summary['mean_reward']:.4f}  mean_steps={summary['mean_steps']:.2f}  "
+        f"violations={summary['violations']}  seconds={elapsed}"
+    )
+    print(f"wrote {target}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

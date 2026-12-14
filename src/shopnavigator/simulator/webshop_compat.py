@@ -17,11 +17,26 @@ Import this module and call :func:`install` **before** importing ``web_agent_sit
 from __future__ import annotations
 
 import sys
+import importlib.util
+import sys
 import types
 
 from shopnavigator.simulator.webshop_bm25 import BM25Searcher, install_pyserini_stub
 
-__all__ = ["BM25Searcher", "install", "install_pyserini_stub", "install_torch_stub"]
+__all__ = [
+    "BM25Searcher",
+    "install",
+    "install_pyserini_stub",
+    "install_torch_stub",
+    "missing_runtime",
+]
+
+RUNTIME_MODULES = ("gym", "spacy", "selenium", "flask")
+
+
+def missing_runtime() -> list[str]:
+    """Return the WebShop runtime modules this interpreter cannot import (cheap check)."""
+    return [name for name in RUNTIME_MODULES if importlib.util.find_spec(name) is None]
 
 
 def install_torch_stub() -> None:

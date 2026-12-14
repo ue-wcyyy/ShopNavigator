@@ -8,6 +8,26 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-14 — Reactive baseline policy and L4 runner
+
+- **Done:** `src/shopnavigator/agent/policy.py` now has the B1 `ReactivePolicy` (search the goal's
+  query → open the first result → click whatever goal options exist → buy, recording a step per
+  action); `src/shopnavigator/evaluation/metrics.py` implements `summarize` and
+  `constraint_violations`; `runner.py` samples N goals deterministically by seed (or takes an explicit
+  task list with `goal_index`), runs the policy, prints one row per task and writes
+  `runs/<out>/results.json`; `scripts/run_baseline.py` keeps the package-install-free entry point.
+- **Contributors:** Weican Ye (policy, metrics, runner, tests).
+- **Experiments / results:** 4 new tests (fake store + metrics); full local suite **19 passed**. No
+  real-env batch run yet — the `--sweep` of 2026-12-14 already showed reward 1.0 is reachable for one
+  goal while the first-result path scores 0.444.
+- **Design changes:** success is hard-coded as `reward >= 0.999`; violations are derived from the
+  simulator reward breakdown (`r_att`, `r_option`, `r_price`), not from text.
+- **Obstacles:** none.
+- **Fixes:** L4 no longer raises `NotImplementedError`.
+- **Links:** commit pending.
+- **Next:** run `scripts/run_baseline.py --goals 10 --seed 42`, record the table in PROGRESS, then the
+  curated 10-task set (Mohammed) and the constraint model (Akash).
+
 ### 2026-12-14 — Store adapter and L3 demo script
 
 - **Done:** replaced the `NotImplementedError` stubs that blocked L3:
