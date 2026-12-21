@@ -16,12 +16,12 @@ import sys
 import time
 from pathlib import Path
 
-from shopnavigator.agent.policy import ReactivePolicy
+from shopnavigator.agent.policy import ConstraintAwarePolicy, ReactivePolicy
 from shopnavigator.evaluation.metrics import constraint_violations, summarize
 from shopnavigator.simulator.store import Store
 from shopnavigator.simulator.webshop_compat import install, missing_runtime
 
-POLICIES = {"reactive": ReactivePolicy}
+POLICIES = {"reactive": ReactivePolicy, "constraint_aware": ConstraintAwarePolicy}
 
 
 def _load_indices(args: argparse.Namespace, total: int) -> list[int]:

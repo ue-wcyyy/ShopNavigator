@@ -21,7 +21,10 @@ file whenever the team agrees on a new order of work.
 
 ## Next — v0.2 (integrated workflow)
 
-- Constraint-aware agent (search → compare → validate → buy or explain the blocking constraint)
+- Constraint-aware agent (search → compare → validate → buy or explain the blocking constraint) —
+  **first version in place 2026-12-21**: searches, verifies attributes / options / price per candidate,
+  buys the first passing product or stops with the unmet constraints. Akash's parser/checker will
+  replace the in-policy matching soon.
 - UI: goal entry, editable checklist, status, comparison panel, cart review
 - Trace / replay of complete runs
 - This is where the B0 direct-LLM comparison becomes meaningful

@@ -107,6 +107,16 @@ class Store:
     def reward_info(self) -> dict | None:
         return self._session().get("verbose_info")
 
+    def price(self, asin: str | None = None) -> float | None:
+        """Price the simulator will charge for ``asin`` (sampled once when the catalog loads)."""
+        prices = getattr(self.env.server, "product_prices", None)
+        if not isinstance(prices, dict):
+            return None
+        key = asin or self._session().get("asin")
+        if key is None:
+            return None
+        return prices.get(key) or prices.get(str(key).upper())
+
     def snapshot(
         self, *, reward: float = 0.0, done: bool = False, invalid: bool = False
     ) -> Snapshot:

@@ -4,12 +4,16 @@ Two policies are compared in ``docs/evaluation-plan.md``:
 
 * ``ReactivePolicy`` (B1 baseline) — one search, open the first result, click whatever goal options
   exist on that page, buy. No constraint checking, no comparison.
-* ``ConstraintAwarePolicy`` — v0.2.
+* ``ConstraintAwarePolicy`` — searches, opens candidates, verifies the goal's hard constraints
+  (attributes, options, price) against the observed product page, buys only a passing candidate, and
+  otherwise stops with the constraints that could not be met.
 
 Both expose ``run(store, goal) -> dict`` so the evaluation runner can swap them.
 """
 
 from __future__ import annotations
+
+from difflib import SequenceMatcher
 
 
 class ReactivePolicy:
@@ -63,10 +67,138 @@ class ReactivePolicy:
         }
 
 
+def _token_set_ratio(left: str, right: str) -> float:
+    """Approximate ``thefuzz.fuzz.token_set_ratio`` with the standard library."""
+    left_tokens = set(str(left).lower().split())
+    right_tokens = set(str(right).lower().split())
+    common = sorted(left_tokens & right_tokens)
+    only_left = sorted(left_tokens - right_tokens)
+    only_right = sorted(right_tokens - left_tokens)
+    base = " ".join(common)
+    variants = [base, " ".join(common + only_left), " ".join(common + only_right)]
+    best = 0.0
+    for i in range(3):
+        for j in range(i + 1, 3):
+            best = max(best, SequenceMatcher(None, variants[i], variants[j]).ratio())
+    return best * 100
+
+
+def _attribute_matched(goal_attribute: str, product: dict) -> bool:
+    """Same rule as WebShop's attribute reward: fuzzy attribute list, or text containment."""
+    wanted = goal_attribute.lower()
+    for attribute in product.get("Attributes") or []:
+        if _token_set_ratio(attribute, wanted) > 85:
+            return True
+    haystack = " ".join(
+        [
+            str(product.get("Title", "")),
+            " ".join(product.get("BulletPoints") or []),
+            str(product.get("Description", "")),
+        ]
+    ).lower()
+    return wanted in haystack
+
+
+def _option_matched(name: str, value: str, product: dict) -> bool:
+    values = (product.get("options") or {}).get(name) or []
+    return str(value).lower() in {str(item).lower() for item in values}
+
+
+def product_verdict(goal: dict, product: dict, price: float | None = None) -> dict:
+    """Check a product page against the goal's hard constraints.
+
+    Mirrors the rules of WebShop's reward: every goal attribute, every goal option and the price
+    limit must hold. Returns ``{"ok": bool, "unmet": [constraint, ...]}``.
+    """
+    unmet: list[str] = []
+    for attribute in goal.get("attributes") or []:
+        if not _attribute_matched(attribute, product):
+            unmet.append(f"attribute:{attribute}")
+    for name, value in (goal.get("goal_options") or {}).items():
+        if not _option_matched(name, value, product):
+            unmet.append(f"option:{name}={value}")
+    price_upper = float(goal.get("price_upper") or 0)
+    if price_upper and price is not None and price > price_upper:
+        unmet.append("price")
+    return {"ok": not unmet, "unmet": unmet}
+
+
 class ConstraintAwarePolicy:
     """Improved pipeline: verify hard constraints, rank by soft preferences."""
 
     name = "constraint_aware"
 
+    def __init__(self, max_candidates: int = 10) -> None:
+        self.max_candidates = max_candidates
+
     def run(self, store: object, goal: dict) -> dict:
-        raise NotImplementedError("constraint-aware policy lands in v0.2 — see BACKLOG.md SN-004")
+        steps: list[dict] = []
+        query = " ".join(str(goal.get("query") or "").split())
+        snap = store.search(query)
+        steps.append(
+            {
+                "action": "search",
+                "arg": query,
+                "results": len(snap.results),
+                "invalid": snap.invalid,
+            }
+        )
+        if not snap.results:
+            return self._failed(steps, "no results")
+
+        results = list(snap.results)[: self.max_candidates]
+        rejected: list[dict] = []
+        for index, asin in enumerate(results):
+            snap = store.open_product(asin)
+            product = snap.product or {}
+            price = store.price(asin) if hasattr(store, "price") else None
+            verdict = product_verdict(goal, product, price)
+            steps.append(
+                {
+                    "action": "open_product",
+                    "arg": asin,
+                    "invalid": snap.invalid,
+                    "passes": verdict["ok"],
+                    "unmet": verdict["unmet"],
+                }
+            )
+            if verdict["ok"] and not snap.invalid:
+                for key, value in (goal.get("goal_options") or {}).items():
+                    snap = store.select_option(value)
+                    steps.append(
+                        {
+                            "action": "select_option",
+                            "arg": f"{key}={value}",
+                            "invalid": snap.invalid,
+                        }
+                    )
+                snap = store.add_to_cart()
+                steps.append({"action": "add_to_cart", "invalid": snap.invalid})
+                return {
+                    "success": snap.reward >= 0.999,
+                    "reward": float(snap.reward),
+                    "done": bool(snap.done),
+                    "steps": steps,
+                    "reward_info": store.reward_info(),
+                    "product": snap.asin,
+                }
+
+            rejected.append({"asin": asin, "unmet": verdict["unmet"]})
+            if index < len(results) - 1:
+                store.back_to_search()
+
+        result = self._failed(steps, "no candidate satisfies the hard constraints")
+        result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
+        result["rejected"] = rejected
+        return result
+
+    @staticmethod
+    def _failed(steps: list[dict], reason: str) -> dict:
+        return {
+            "success": False,
+            "reward": 0.0,
+            "done": False,
+            "steps": steps,
+            "reward_info": None,
+            "stopped": reason,
+        }

@@ -8,6 +8,28 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-21 — v0.2 start: constraint-aware policy
+
+- **Done:** implemented `ConstraintAwarePolicy` (SN-004) in
+  `src/shopnavigator/agent/policy.py`: one search, then for each candidate open the product page and
+  check the goal's hard constraints (attributes with the same fuzzy rule as WebShop's reward, option
+  values, and the sampled price via a new `Store.price()`); buy the first candidate that passes, or
+  stop and report the best candidate's unmet constraints. Registered as `--policy constraint_aware`
+  in the evaluation runner.
+- **Contributors:** Weican Ye (policy, `Store.price`, runner wiring, tests).
+- **Experiments / results:** 6 new tests with a fake store (verdict rules, skip bad candidate and buy
+  the good one, stop when nothing passes, empty search); local suite green (36 non-BM25 tests; the
+  BM25 tests exercise `tmp_path` and are blocked by this sandbox's temp ACLs). `ruff check .` clean.
+  **No real-env comparison run yet.**
+- **Design changes:** the policy matches attributes/options/price on the observed product page; this
+  duplicates the core of `constraints/checklist.py`, which Akash owns — swap the helpers for his
+  checker once it lands (tracked in [docs/plan.md](docs/plan.md)).
+- **Obstacles:** Akash's parser/checker tests are still open; the policy does not depend on them yet.
+- **Fixes:** none.
+- **Links:** commit pending.
+- **Next:** run the 10-goal comparison (`--policy reactive` vs `--policy constraint_aware`), then the
+  UI shell and trace/replay.
+
 ### 2026-12-21 — Repository review; action-name fix and doc corrections (lane A)
 
 - **Done:** reviewed the whole repository against `docs/team-and-roles.md` and prepared small fixes
