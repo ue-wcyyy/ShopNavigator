@@ -14,7 +14,9 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-ACTIONS = ("search", "open_product", "select_option", "add_to_cart", "back_to_search")
+from shopnavigator.simulator.actions import ALLOWED_ACTIONS
+
+ACTIONS = ALLOWED_ACTIONS  # single source of truth: simulator/actions.py
 
 
 @dataclass

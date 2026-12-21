@@ -8,17 +8,18 @@ app:
   require_user_confirmation: true   # nothing final happens without cart review
 
 simulator:
-  mode: tiny               # tiny | small-1000 | custom  (see docs/data-and-license.md)
-  catalog_path: data/processed/catalog.json
+  mode: small-1000         # upstream WebShop 1,000 products (see docs/env-setup.md)
+  # The catalog is the upstream data in the WebShop checkout (--webshop-home /
+  # SHOPNAV_WEBSHOP_HOME), not a file in this repository.
   tasks_path: data/tasks/tasks.json
   seed: 42
-  # Only these actions may be issued; anything else is an invalid action and is logged.
+  # Only these actions may be issued (must equal ALLOWED_ACTIONS in simulator/actions.py).
   navigation_whitelist:
     - search
     - open_product
     - select_option
     - add_to_cart
-    - back
+    - back_to_search
 
 agent:
   policy: constraint_aware  # reactive | constraint_aware
