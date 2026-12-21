@@ -8,6 +8,31 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-21 — Constraint-aware policy reaches 90% vs 10% reactive
+
+- **Done:** three fixes after the first `constraint_aware` run (50% success, mean 0.6675):
+  1. option matching prefers an exact value, then the best fuzzy one (`xx-large` had been answered
+     with `x-large` because it came first in the list);
+  2. `go_back` / `next_page` are recorded as steps, so the reported step count matches the actions
+     performed (mean steps 15.8 → 37.8);
+  3. added query reformulation: if the goal's query yields no passing candidate, search again with its
+     attributes and option values. Tasks 6684 and 875 have no target in the first 50 hits of the
+     original query; the reformulated query finds them at rank 4–8.
+  Budget is 260 steps and 50 candidates per query.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** 10 goals, seed 42: **success 90%**, mean reward **0.9800**, mean steps
+  **39.50**, 1 violation. Reactive baseline on the same tasks: 10%, 0.2445, 5.20 steps. Task 2233
+  stays at 0.8 because of an upstream reward quirk (goal options are passed as dict items; the
+  purchased colour `christmasgoo1729` normalises to `christmas`, the goal tuple does not) — recorded
+  in [docs/limitations.md](docs/limitations.md).
+- **Design changes:** at most two queries per task; exact-first option match; every environment
+  action is a trace step.
+- **Obstacles:** the length-50 result list is the ceiling for retrieval; goals whose target is ranked
+  lower remain unsolvable by this policy.
+- **Fixes:** step accounting, option choice, query recall.
+- **Links:** commit pending.
+- **Next:** trace/replay and the UI; re-run the 40-task comparison once Akash's checker lands.
+
 ### 2026-12-21 — Constraint-aware run: two policy bugs found and fixed
 
 - **Done:** first `constraint_aware` run (10 goals, seed 42) gave 1/10 success, mean reward 0.1000,

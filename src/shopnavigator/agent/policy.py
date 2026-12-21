@@ -100,12 +100,24 @@ def _attribute_matched(goal_attribute: str, product: dict) -> bool:
 
 
 def _match_option(product: dict, name: str, value: str) -> str | None:
-    """Return the product's option value that matches the goal's value (WebShop's fuzz rule)."""
-    values = (product.get("options") or {}).get(name) or []
+    """Return the product's option value matching the goal's value.
+
+    An exact match wins (``xx-large`` must not be answered with ``x-large`` just because it comes
+    first in the list); otherwise WebShop's fuzzy rule picks the best value above 85.
+    """
+    values = [str(item) for item in (product.get("options") or {}).get(name) or []]
+    wanted = str(value).lower()
     for item in values:
-        if _token_set_ratio(item, value) > 85:
-            return str(item)
-    return None
+        if item.lower() == wanted:
+            return item
+
+    best: str | None = None
+    best_score = 85.0
+    for item in values:
+        score = _token_set_ratio(item, value)
+        if score > best_score:
+            best, best_score = item, score
+    return best
 
 
 def _option_matched(name: str, value: str, product: dict) -> bool:
@@ -136,79 +148,111 @@ class ConstraintAwarePolicy:
 
     name = "constraint_aware"
 
-    def __init__(self, max_candidates: int = 40, max_steps: int = 60) -> None:
+    def __init__(self, max_candidates: int = 50, max_steps: int = 260) -> None:
         self.max_candidates = max_candidates
         self.max_steps = max_steps
 
+    @staticmethod
+    def _queries(goal: dict) -> list[str]:
+        """Query 1: the goal's own query. Query 2: its attributes and option values.
+
+        The second query is the reformulation step: for some goals the target product is not in the
+        first 50 hits of the original query, but it is in the top 10 once the attributes are used as
+        keywords (e.g. tasks 6684 and 875 of the seed-42 sample).
+        """
+        queries: list[str] = []
+        base = " ".join(str(goal.get("query") or "").split())
+        if base:
+            queries.append(base)
+        parts = list(goal.get("attributes") or []) + list((goal.get("goal_options") or {}).values())
+        reformulated = " ".join(str(part) for part in parts)
+        reformulated = " ".join(reformulated.split())
+        if reformulated and reformulated.lower() != base.lower():
+            queries.append(reformulated)
+        return queries
+
     def run(self, store: object, goal: dict) -> dict:
         steps: list[dict] = []
-        query = " ".join(str(goal.get("query") or "").split())
-        snap = store.search(query)
-        steps.append(
-            {
-                "action": "search",
-                "arg": query,
-                "results": len(snap.results),
-                "invalid": snap.invalid,
-            }
-        )
-        if not snap.results:
-            return self._failed(steps, "no results")
-
         rejected: list[dict] = []
-        checked = 0
-        while snap.results and checked < self.max_candidates and self._has_budget(store):
-            for asin in list(snap.results):
+        queries = self._queries(goal)
+
+        for query in queries:
+            if not self._has_budget(store):
+                break
+            snap = store.search(query)
+            steps.append(
+                {
+                    "action": "search",
+                    "arg": query,
+                    "results": len(snap.results),
+                    "invalid": snap.invalid,
+                }
+            )
+            if not snap.results:
+                continue
+
+            checked = 0
+            while snap.results and checked < self.max_candidates and self._has_budget(store):
+                for asin in list(snap.results):
+                    if checked >= self.max_candidates or not self._has_budget(store):
+                        break
+                    checked += 1
+                    snap = store.open_product(asin)
+                    product = snap.product or {}
+                    price = store.price(asin) if hasattr(store, "price") else None
+                    verdict = product_verdict(goal, product, price)
+                    steps.append(
+                        {
+                            "action": "open_product",
+                            "arg": asin,
+                            "invalid": snap.invalid,
+                            "passes": verdict["ok"],
+                            "unmet": verdict["unmet"],
+                        }
+                    )
+                    if verdict["ok"] and not snap.invalid:
+                        for key, value in (goal.get("goal_options") or {}).items():
+                            choice = _match_option(product, key, value) or value
+                            snap = store.select_option(choice)
+                            steps.append(
+                                {
+                                    "action": "select_option",
+                                    "arg": f"{key}={choice}",
+                                    "invalid": snap.invalid,
+                                }
+                            )
+                        snap = store.add_to_cart()
+                        steps.append({"action": "add_to_cart", "invalid": snap.invalid})
+                        return {
+                            "success": snap.reward >= 0.999,
+                            "reward": float(snap.reward),
+                            "done": bool(snap.done),
+                            "steps": steps,
+                            "reward_info": store.reward_info(),
+                            "product": snap.asin,
+                        }
+
+                    rejected.append({"asin": asin, "unmet": verdict["unmet"], "query": query})
+                    back = store.go_back()
+                    steps.append({"action": "go_back", "invalid": back.invalid})
+
                 if checked >= self.max_candidates or not self._has_budget(store):
                     break
-                checked += 1
-                snap = store.open_product(asin)
-                product = snap.product or {}
-                price = store.price(asin) if hasattr(store, "price") else None
-                verdict = product_verdict(goal, product, price)
+                snap = store.next_page()
                 steps.append(
                     {
-                        "action": "open_product",
-                        "arg": asin,
+                        "action": "next_page",
                         "invalid": snap.invalid,
-                        "passes": verdict["ok"],
-                        "unmet": verdict["unmet"],
+                        "results": len(snap.results),
                     }
                 )
-                if verdict["ok"] and not snap.invalid:
-                    for key, value in (goal.get("goal_options") or {}).items():
-                        choice = _match_option(product, key, value) or value
-                        snap = store.select_option(choice)
-                        steps.append(
-                            {
-                                "action": "select_option",
-                                "arg": f"{key}={choice}",
-                                "invalid": snap.invalid,
-                            }
-                        )
-                    snap = store.add_to_cart()
-                    steps.append({"action": "add_to_cart", "invalid": snap.invalid})
-                    return {
-                        "success": snap.reward >= 0.999,
-                        "reward": float(snap.reward),
-                        "done": bool(snap.done),
-                        "steps": steps,
-                        "reward_info": store.reward_info(),
-                        "product": snap.asin,
-                    }
+                if snap.invalid or not snap.results:
+                    break
 
-                rejected.append({"asin": asin, "unmet": verdict["unmet"]})
-                store.go_back()
-
-            if checked >= self.max_candidates or not self._has_budget(store):
-                break
-            snap = store.next_page()
-            if snap.invalid or not snap.results:
-                break
-
+        if not rejected:
+            return self._failed(steps, "no results")
         result = self._failed(steps, "no candidate satisfies the hard constraints")
-        if rejected:
-            result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
+        result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
         result["rejected"] = rejected
         return result
 

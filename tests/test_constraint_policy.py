@@ -131,7 +131,51 @@ def test_policy_handles_empty_search() -> None:
     store = FakeStore({})
     result = ConstraintAwarePolicy().run(store, GOAL)
     assert result["stopped"] == "no results"
-    assert [call[0] for call in store.calls] == ["search"]
+    assert [call[0] for call in store.calls] == ["search", "search"]
+
+
+def test_queries_include_an_attribute_reformulation() -> None:
+    queries = ConstraintAwarePolicy._queries(GOAL)
+    assert queries == ["red shoes", "red blue"]
+
+
+def test_policy_tries_the_reformulated_query_when_the_first_finds_nothing() -> None:
+    class TwoQueryStore(FakeStore):
+        def search(self, query):
+            self.calls.append(("search", query))
+            if query == "red blue":
+                return SimpleNamespace(results=list(self.products), invalid=False)
+            return SimpleNamespace(results=[], invalid=False)
+
+    store = TwoQueryStore(
+        {"b000000001": _product("Red Shoe", ["red"], {"color": ["blue"]})},
+        prices={"b000000001": 10.0},
+    )
+    result = ConstraintAwarePolicy().run(store, GOAL)
+
+    assert result["success"] is True
+    assert ("search", "red blue") in store.calls
+
+
+def test_option_match_prefers_an_exact_value() -> None:
+    goal = {
+        "query": "blazers",
+        "attributes": [],
+        "goal_options": {"size": "xx-large"},
+        "price_upper": 80.0,
+    }
+    store = FakeStore(
+        {
+            "b000000001": _product(
+                "Women's Blazer", [], {"size": ["x-large", "xx-large"]}
+            )
+        },
+        prices={"b000000001": 50.0},
+    )
+    result = ConstraintAwarePolicy().run(store, goal)
+
+    assert result["success"] is True
+    assert ("select_option", "xx-large") in store.calls
 
 
 def test_option_match_is_fuzzy_and_selects_the_product_value() -> None:

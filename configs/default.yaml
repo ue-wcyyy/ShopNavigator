@@ -3,7 +3,7 @@
 
 app:
   title: ShopNavigator
-  max_steps: 30            # hard cap on environment steps per task
+  max_steps: 260           # hard cap per task: two queries, 50 results each, open+back = 2 steps
   timeout_seconds: 300     # hard wall-clock cap per task
   require_user_confirmation: true   # nothing final happens without cart review
 
