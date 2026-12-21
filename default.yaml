@@ -1,0 +1,42 @@
+# ShopNavigator — default configuration.
+# Committed on purpose: contains NO secrets. Credentials live in .env (git-ignored).
+
+app:
+  title: ShopNavigator
+  max_steps: 30            # hard cap on environment steps per task
+  timeout_seconds: 300     # hard wall-clock cap per task
+  require_user_confirmation: true   # nothing final happens without cart review
+
+simulator:
+  mode: small-1000         # upstream WebShop 1,000 products (see docs/env-setup.md)
+  # The catalog is the upstream data in the WebShop checkout (--webshop-home /
+  # SHOPNAV_WEBSHOP_HOME), not a file in this repository.
+  tasks_path: data/tasks/tasks.json
+  seed: 42
+  # Only these actions may be issued (must equal ALLOWED_ACTIONS in simulator/actions.py).
+  navigation_whitelist:
+    - search
+    - open_product
+    - select_option
+    - add_to_cart
+    - back_to_search
+
+agent:
+  policy: constraint_aware  # reactive | constraint_aware
+  max_searches: 6
+  max_product_pages: 10
+  replan_attempts: 2
+
+llm:
+  provider: openai          # TODO: confirm provider and model
+  model: TODO
+  temperature: 0.0
+  max_output_tokens: 800
+
+budget:
+  max_usd_per_task: 0.05
+  max_usd_per_run: 2.00
+
+logging:
+  trace_dir: runs/
+  level: INFO

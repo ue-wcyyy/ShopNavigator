@@ -102,7 +102,7 @@ All three members must be able to explain the whole system (see
 ## Data and secrets
 
 Upstream dataset: [WebShop](https://github.com/princeton-nlp/WebShop) (MIT). Decision: the
-**1,000-product small mode** runs **natively on Windows** (Python 3.8 via conda) against the upstream
+**1,000-product small mode** runs **natively on Windows** (Python 3.11 via conda) against the upstream
 code, with a small BM25 shim replacing the Java/Lucene retriever — runbook in
 [docs/env-setup.md](docs/env-setup.md). **Never commit** API keys, `.env` files, private data or
 dataset copies; see [docs/data-and-license.md](docs/data-and-license.md) and `.gitignore`.

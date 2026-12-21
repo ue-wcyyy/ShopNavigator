@@ -8,6 +8,26 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-21 — Repository review; action-name fix and doc corrections (lane A)
+
+- **Done:** reviewed the whole repository against `docs/team-and-roles.md` and prepared small fixes
+  as one patch (not committed yet): the action name `back` vs `back_to_search` mismatch fixed with
+  `simulator/actions.py` as the single source and `validate()` implemented; `configs/default.yaml`
+  now says `small-1000`; stale "Python 3.8" lines in README, `architecture.md` and `env-setup.md`
+  corrected; BACKLOG owners and statuses filled in.
+- **Contributors:** Mohammed Parvez (review and patch, prepared with Claude as assistant).
+- **Experiments / results:** `ruff check .` clean; **34 tests pass** (was 20) on Python 3.13 in a
+  sandbox — CI on 3.11 still has to confirm. The baseline was **not** re-run on this change.
+- **Design changes:** the allowed actions live only in `simulator/actions.py`; `Store.ACTIONS` and
+  the config whitelist must match it (a test enforces this).
+- **Obstacles:** none in the repository. Scope question: the professor said real results are not
+  required and the project should follow the upstream WebShop repository as a simulation, so the
+  need for a curated 10-task set, held-out tasks and the 40-task evaluation must be confirmed.
+- **Fixes:** the L5 row in `docs/v0.1-test-plan.md` now matches the 2026-12-14 entry.
+- **Links:** commit pending.
+- **Next:** confirm the scope with the professor and the team; reproduce the environment and the
+  baseline on Mohammed's machine with `docs/run-guide.md` and log the numbers here.
+
 ### 2026-12-14 — L5 reproducibility passes; run guide for teammates
 
 - **Done:** re-ran the baseline into `runs/v0.1b/` and compared it with `runs/v0.1/`:
