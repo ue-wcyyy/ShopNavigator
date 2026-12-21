@@ -82,6 +82,16 @@ def test_summarize_and_violations() -> None:
     info = {"r_att": 0.5, "r_option": 0.0, "r_price": True}
     assert constraint_violations(goal, info) == 3
 
+    # checklist success is reported when the policy records a verdict, and tasks without a verdict
+    # (nothing passed) count as unsatisfied
+    runs_with_verdicts = [
+        {"success": True, "reward": 1.0, "steps": [], "verdict": {"ok": True}},
+        {"success": False, "reward": 0.8, "steps": [], "verdict": {"ok": True}},
+        {"success": False, "reward": 0.0, "steps": []},
+    ]
+    summary = summarize(runs_with_verdicts)
+    assert summary["checklist_success_rate"] == 2 / 3
+
 
 def test_compare_runs_ignores_timings_and_flags_differences() -> None:
     base = {

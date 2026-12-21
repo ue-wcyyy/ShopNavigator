@@ -1,13 +1,14 @@
 # Evaluation plan
 
-> Status: outline. Every number below is a requirement from the Topic 5 brief; none has been
-> measured yet.
+> Status: the first 10-task pilot is measured (see `PROGRESS.md`, 2026-12-21); the 40-task set,
+> hard cases and usability review below remain targets.
 
 ## Metrics
 
 | Metric | Definition | Source |
 | --- | --- | --- |
-| Task success | Task reward from simulator state (all hard constraints satisfied and the right product selected) | simulator |
+| Task success (upstream) | WebShop reward ≥ 0.999 at purchase — the comparability anchor used by the baseline and the paper | simulator `verbose_info` |
+| Checklist success | Final product passes every goal attribute, option value and the price cap per our constraint checker on the same simulator state; differs from upstream when its option reward mis-scores (task 2233 = 0.8) | `product_verdict` + simulator state |
 | Constraint satisfaction | Share of hard constraints met by the final product; soft preferences reported separately | constraint checker |
 | Rule violations | Invalid actions, out-of-whitelist calls, budget/step-cap breaches | trace |
 | Unnecessary page actions | Actions that did not advance the search (re-opened page, redundant search) | trace |

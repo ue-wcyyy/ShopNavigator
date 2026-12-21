@@ -230,6 +230,7 @@ class ConstraintAwarePolicy:
                             "steps": steps,
                             "reward_info": store.reward_info(),
                             "product": snap.asin,
+                            "verdict": verdict,
                         }
 
                     rejected.append({"asin": asin, "unmet": verdict["unmet"], "query": query})

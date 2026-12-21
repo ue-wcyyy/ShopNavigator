@@ -8,6 +8,21 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-21 — Two success verdicts: upstream reward and checklist
+
+- **Done:** the runner now reports `checklist_success` next to upstream `success`. The
+  constraint-aware policy attaches its per-product verdict to the result, and `metrics.summarize`
+  computes the share of tasks whose final product satisfies every hard constraint on the same
+  simulator state. Upstream code is not patched.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** 10 goals, seed 42 — upstream success **90.0%** (task 2233 tops out at
+  0.8 because of the upstream option-reward quirk), **checklist success 100.0%**, mean reward 0.9800,
+  mean steps 39.50. This separates "our constraint model did its job" from "the upstream scorer
+  agreed".
+- **Design changes:** metrics row renamed to *Task success (upstream)* plus *Checklist success* in
+  [docs/evaluation-plan.md](docs/evaluation-plan.md).
+- **Next:** use both columns in the comparison table; then trace/replay and UI.
+
 ### 2026-12-21 — Constraint-aware policy reaches 90% vs 10% reactive
 
 - **Done:** three fixes after the first `constraint_aware` run (50% success, mean 0.6675):

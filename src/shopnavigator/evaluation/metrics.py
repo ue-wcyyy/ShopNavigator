@@ -15,12 +15,23 @@ def summarize(runs: list[dict]) -> dict:
     success = sum(1 for run in runs if run.get("success"))
     reward = sum(float(run.get("reward", 0.0)) for run in runs)
     steps = sum(len(run.get("steps", [])) for run in runs)
-    return {
+    summary = {
         "tasks": total,
         "success_rate": success / total,
         "mean_reward": reward / total,
         "mean_steps": steps / total,
     }
+    # Second, independent verdict from the constraint checklist (same simulator state). Needed
+    # because WebShop's option reward passes goal options as dict items and loses some matches --
+    # e.g. a goal whose only flaw is that upstream scores r_option=0.5 while every constraint holds.
+    if any(isinstance(run.get("verdict"), dict) for run in runs):
+        satisfied = sum(
+            1
+            for run in runs
+            if isinstance(run.get("verdict"), dict) and run["verdict"].get("ok")
+        )
+        summary["checklist_success_rate"] = satisfied / total
+    return summary
 
 
 def constraint_violations(goal: dict, info: dict | None) -> int:

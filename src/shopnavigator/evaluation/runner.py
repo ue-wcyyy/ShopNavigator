@@ -115,6 +115,11 @@ def main(argv: list[str] | None = None) -> int:
         f"mean_reward={summary['mean_reward']:.4f}  mean_steps={summary['mean_steps']:.2f}  "
         f"violations={summary['violations']}  seconds={elapsed}"
     )
+    if "checklist_success_rate" in summary:
+        print(
+            f"checklist_success={summary['checklist_success_rate']:.1%}  "
+            "(our hard-constraint verdict on the same simulator state)"
+        )
     print(f"wrote {target}")
     return 0
 
