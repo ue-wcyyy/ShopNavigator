@@ -101,6 +101,17 @@ class Store:
             return self.snapshot(invalid=True)
         return self._act("click[back to search]")
 
+    def go_back(self) -> Snapshot:
+        """Click ``< Prev``: item page → its search results page (keeps keywords and page)."""
+        if "< prev" not in self._clickables():
+            return self.snapshot(invalid=True)
+        return self._act("click[< prev]")
+
+    def next_page(self) -> Snapshot:
+        if "next >" not in self._clickables():
+            return self.snapshot(invalid=True)
+        return self._act("click[next >]")
+
     def goal(self) -> dict:
         return dict(self._session().get("goal") or {})
 

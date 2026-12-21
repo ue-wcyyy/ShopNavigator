@@ -45,6 +45,14 @@ class FakeStore:
         self.calls.append(("back_to_search", None))
         return SimpleNamespace(invalid=False)
 
+    def go_back(self):
+        self.calls.append(("go_back", None))
+        return SimpleNamespace(invalid=False, results=list(self.products))
+
+    def next_page(self):
+        self.calls.append(("next_page", None))
+        return SimpleNamespace(invalid=True, results=[])
+
     def add_to_cart(self):
         self.calls.append(("add_to_cart", None))
         return SimpleNamespace(reward=1.0, done=True, invalid=False, asin=self.current)
@@ -97,7 +105,7 @@ def test_policy_skips_bad_candidates_and_buys_the_good_one() -> None:
     assert actions == [
         "search",
         "open_product",
-        "back_to_search",
+        "go_back",
         "open_product",
         "select_option",
         "add_to_cart",
@@ -124,3 +132,20 @@ def test_policy_handles_empty_search() -> None:
     result = ConstraintAwarePolicy().run(store, GOAL)
     assert result["stopped"] == "no results"
     assert [call[0] for call in store.calls] == ["search"]
+
+
+def test_option_match_is_fuzzy_and_selects_the_product_value() -> None:
+    goal = {
+        "query": "shoes",
+        "attributes": [],
+        "goal_options": {"color": "letter green b"},
+        "price_upper": 50.0,
+    }
+    store = FakeStore(
+        {"b000000001": _product("Green Shoe", [], {"color": ["green"]})},
+        prices={"b000000001": 10.0},
+    )
+    result = ConstraintAwarePolicy().run(store, goal)
+
+    assert result["success"] is True
+    assert ("select_option", "green") in store.calls

@@ -99,9 +99,17 @@ def _attribute_matched(goal_attribute: str, product: dict) -> bool:
     return wanted in haystack
 
 
-def _option_matched(name: str, value: str, product: dict) -> bool:
+def _match_option(product: dict, name: str, value: str) -> str | None:
+    """Return the product's option value that matches the goal's value (WebShop's fuzz rule)."""
     values = (product.get("options") or {}).get(name) or []
-    return str(value).lower() in {str(item).lower() for item in values}
+    for item in values:
+        if _token_set_ratio(item, value) > 85:
+            return str(item)
+    return None
+
+
+def _option_matched(name: str, value: str, product: dict) -> bool:
+    return _match_option(product, name, value) is not None
 
 
 def product_verdict(goal: dict, product: dict, price: float | None = None) -> dict:
@@ -128,8 +136,9 @@ class ConstraintAwarePolicy:
 
     name = "constraint_aware"
 
-    def __init__(self, max_candidates: int = 10) -> None:
+    def __init__(self, max_candidates: int = 40, max_steps: int = 60) -> None:
         self.max_candidates = max_candidates
+        self.max_steps = max_steps
 
     def run(self, store: object, goal: dict) -> dict:
         steps: list[dict] = []
@@ -146,51 +155,65 @@ class ConstraintAwarePolicy:
         if not snap.results:
             return self._failed(steps, "no results")
 
-        results = list(snap.results)[: self.max_candidates]
         rejected: list[dict] = []
-        for index, asin in enumerate(results):
-            snap = store.open_product(asin)
-            product = snap.product or {}
-            price = store.price(asin) if hasattr(store, "price") else None
-            verdict = product_verdict(goal, product, price)
-            steps.append(
-                {
-                    "action": "open_product",
-                    "arg": asin,
-                    "invalid": snap.invalid,
-                    "passes": verdict["ok"],
-                    "unmet": verdict["unmet"],
-                }
-            )
-            if verdict["ok"] and not snap.invalid:
-                for key, value in (goal.get("goal_options") or {}).items():
-                    snap = store.select_option(value)
-                    steps.append(
-                        {
-                            "action": "select_option",
-                            "arg": f"{key}={value}",
-                            "invalid": snap.invalid,
-                        }
-                    )
-                snap = store.add_to_cart()
-                steps.append({"action": "add_to_cart", "invalid": snap.invalid})
-                return {
-                    "success": snap.reward >= 0.999,
-                    "reward": float(snap.reward),
-                    "done": bool(snap.done),
-                    "steps": steps,
-                    "reward_info": store.reward_info(),
-                    "product": snap.asin,
-                }
+        checked = 0
+        while snap.results and checked < self.max_candidates and self._has_budget(store):
+            for asin in list(snap.results):
+                if checked >= self.max_candidates or not self._has_budget(store):
+                    break
+                checked += 1
+                snap = store.open_product(asin)
+                product = snap.product or {}
+                price = store.price(asin) if hasattr(store, "price") else None
+                verdict = product_verdict(goal, product, price)
+                steps.append(
+                    {
+                        "action": "open_product",
+                        "arg": asin,
+                        "invalid": snap.invalid,
+                        "passes": verdict["ok"],
+                        "unmet": verdict["unmet"],
+                    }
+                )
+                if verdict["ok"] and not snap.invalid:
+                    for key, value in (goal.get("goal_options") or {}).items():
+                        choice = _match_option(product, key, value) or value
+                        snap = store.select_option(choice)
+                        steps.append(
+                            {
+                                "action": "select_option",
+                                "arg": f"{key}={choice}",
+                                "invalid": snap.invalid,
+                            }
+                        )
+                    snap = store.add_to_cart()
+                    steps.append({"action": "add_to_cart", "invalid": snap.invalid})
+                    return {
+                        "success": snap.reward >= 0.999,
+                        "reward": float(snap.reward),
+                        "done": bool(snap.done),
+                        "steps": steps,
+                        "reward_info": store.reward_info(),
+                        "product": snap.asin,
+                    }
 
-            rejected.append({"asin": asin, "unmet": verdict["unmet"]})
-            if index < len(results) - 1:
-                store.back_to_search()
+                rejected.append({"asin": asin, "unmet": verdict["unmet"]})
+                store.go_back()
+
+            if checked >= self.max_candidates or not self._has_budget(store):
+                break
+            snap = store.next_page()
+            if snap.invalid or not snap.results:
+                break
 
         result = self._failed(steps, "no candidate satisfies the hard constraints")
-        result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
+        if rejected:
+            result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
         result["rejected"] = rejected
         return result
+
+    def _has_budget(self, store: object) -> bool:
+        return getattr(store, "steps", 0) < self.max_steps
 
     @staticmethod
     def _failed(steps: list[dict], reason: str) -> dict:

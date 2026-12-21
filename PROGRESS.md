@@ -8,6 +8,26 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-21 — Constraint-aware run: two policy bugs found and fixed
+
+- **Done:** first `constraint_aware` run (10 goals, seed 42) gave 1/10 success, mean reward 0.1000,
+  10.40 steps — no better than reactive. Inspecting `runs/v0.2/results.json` plus the code found two
+  causes: (1) after a rejected candidate the policy called `back_to_search()` — the *Back to Search*
+  link resets the session to the home page, so every later candidate was "opened" from the home page
+  (invalid). Replaced with `go_back()` (`< Prev`, item page → results page) and added `next_page()`
+  so all 50 results can be scanned. (2) option matching was exact, while WebShop's option reward is
+  fuzzy (`token_set_ratio > 85`); fixed, and the policy now clicks the product's own matching option
+  value instead of the goal's string.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** local suite (non-BM25) 37 passed; ruff clean. Re-run on the real
+  environment pending.
+- **Design changes:** whitelist gained `go_back` and `next_page` (actions.py, Store, config yaml);
+  `ConstraintAwarePolicy` now scans up to 40 candidates / 60 environment steps.
+- **Obstacles:** none.
+- **Fixes:** wrong "back" target; strict option matching.
+- **Links:** commit pending.
+- **Next:** rerun `--policy constraint_aware`, compare with reactive, then trace/replay and the UI.
+
 ### 2026-12-21 — v0.2 start: constraint-aware policy
 
 - **Done:** implemented `ConstraintAwarePolicy` (SN-004) in

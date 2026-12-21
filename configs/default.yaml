@@ -20,6 +20,8 @@ simulator:
     - select_option
     - add_to_cart
     - back_to_search
+    - go_back
+    - next_page
 
 agent:
   policy: constraint_aware  # reactive | constraint_aware

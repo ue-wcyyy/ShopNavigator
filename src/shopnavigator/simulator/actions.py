@@ -23,6 +23,8 @@ ALLOWED_ACTIONS: tuple[str, ...] = (
     "select_option",
     "add_to_cart",
     "back_to_search",
+    "go_back",
+    "next_page",
 )
 
 # Required argument per action; actions not listed take no arguments.
