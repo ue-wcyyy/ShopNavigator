@@ -9,7 +9,7 @@ keep `PROGRESS.md` consistent with it.
 | --- | --- | --- | --- | --- |
 | Weican Ye | @ue-wcyyy | Team leader | Proposal, agent, tracing/evaluation, CI, integration | Review across packages |
 | Mohammed Parvez | handle pending | Member | Simulator, catalog and task data (lane A) | Baseline runner |
-| Akash Reddy | handle pending | Member | Constraint model, tests, UI (lane B) | Evaluation metrics |
+| Aakash Reddy | handle pending | Member | Constraint model, tests, UI (lane B) | Evaluation metrics |
 
 Split agreed on 2026-12-06; the current order of work is in [plan.md](plan.md). Two GitHub handles are
 still missing — fill them in once the collaborator invites are accepted, and keep this table and the
