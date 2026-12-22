@@ -19,10 +19,10 @@ README team table in sync.
 
 | Package | Description | Owner | Backup |
 | --- | --- | --- | --- |
-| Simulator & catalog | Store state, actions, observations, seeds, snapshots | Mohammed Parvez | Akash Reddy |
-| Constraint model | Goal parsing, checklist, product validation | Akash Reddy | Weican Ye |
-| Agent | Planner, policy, tool layer, bounded replanning | Weican Ye | Akash Reddy |
-| UI | Goal entry, checklist, status, comparison, cart review, replay | Akash Reddy | Mohammed Parvez |
+| Simulator & catalog | Store state, actions, observations, seeds, snapshots | Mohammed Parvez | Aakash Reddy |
+| Constraint model | Goal parsing, checklist, product validation | Aakash Reddy | Weican Ye |
+| Agent | Planner, policy, tool layer, bounded replanning | Weican Ye | Aakash Reddy |
+| UI | Goal entry, checklist, status, comparison, cart review, replay | Aakash Reddy | Mohammed Parvez |
 | Tracing & evaluation | Trace format, metrics, batch runner, report tables | Weican Ye | Mohammed Parvez |
 | Docs & demo | Proposal, README, report, presentation, demo script | Weican Ye | all three |
 
