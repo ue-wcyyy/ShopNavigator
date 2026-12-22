@@ -80,7 +80,7 @@ yet — see the `TODO` in `pyproject.toml`.
 | --- | --- | --- |
 | Weican Ye | Team leader | Proposal, agent, tracing & evaluation, CI, integration |
 | Mohammed Parvez | Member | Simulator, catalog and task data, baseline runner |
-| Akash Reddy | Member | Constraint model, tests, UI |
+| Aakash Reddy | Member | Constraint model, tests, UI |
 
 All three members must be able to explain the whole system (see
 [docs/team-and-roles.md](docs/team-and-roles.md)).
