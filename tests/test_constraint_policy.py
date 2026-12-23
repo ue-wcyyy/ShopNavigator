@@ -178,6 +178,18 @@ def test_option_match_prefers_an_exact_value() -> None:
     assert ("select_option", "xx-large") in store.calls
 
 
+def test_confirm_before_buy_returns_pending_without_buying() -> None:
+    store = FakeStore(
+        {"b000000001": _product("Red Shoe", ["red"], {"color": ["blue"]})},
+        prices={"b000000001": 10.0},
+    )
+    result = ConstraintAwarePolicy(confirm_before_buy=True).run(store, GOAL)
+
+    assert result["pending"] is True
+    assert result["product"] == "b000000001"
+    assert "add_to_cart" not in [call[0] for call in store.calls]
+
+
 def test_option_match_is_fuzzy_and_selects_the_product_value() -> None:
     goal = {
         "query": "shoes",

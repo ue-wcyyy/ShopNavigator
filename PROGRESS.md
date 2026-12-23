@@ -8,6 +8,27 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-23 — Streamlit UI shell (SN-005)
+
+- **Done:** implemented the Streamlit UI (`app.py` → `src/shopnavigator/ui/app.py`): sidebar
+  connection to the WebShop checkout; goal chosen by index; editable constraint checklist
+  (attributes, options, budget); run with `constraint_aware` or `reactive`; evidence tables of every
+  step and rejected candidate; *confirm before simulated purchase* via
+  `ConstraintAwarePolicy(confirm_before_buy=True)` and a **Confirm simulated purchase** button;
+  per-run replay through `tracing.replay`. Added the `ui` extra (`streamlit>=1.40`) to
+  `pyproject.toml` and a UI section to the README.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** `streamlit run app.py --server.headless true` boots (Local URL printed,
+  Uvicorn on port 8502); the module imports without streamlit installed. Suite now collects **48
+  tests**; 43 non-tmp tests pass here, `ruff check .` clean. The UI still needs one run against the
+  real store from the user's machine.
+- **Design changes:** the policy gained `confirm_before_buy`; the UI uses the same `Store` / policy /
+  tracing code as the CLI, no duplicated logic.
+- **Obstacles:** Streamlit is not installed in the `webshop` env yet — `pip install streamlit` before
+  `streamlit run app.py`.
+- **Next:** free-text goal once Aakash's parser lands; swap `product_verdict` for his checker; then
+  the 40-task comparison.
+
 ### 2026-12-23 — Name fix; trace and replay (SN-006)
 
 - **Done:** corrected the teammate name to **Aakash** in every document (README, proposal,

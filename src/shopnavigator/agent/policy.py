@@ -148,9 +148,15 @@ class ConstraintAwarePolicy:
 
     name = "constraint_aware"
 
-    def __init__(self, max_candidates: int = 50, max_steps: int = 260) -> None:
+    def __init__(
+        self,
+        max_candidates: int = 50,
+        max_steps: int = 260,
+        confirm_before_buy: bool = False,
+    ) -> None:
         self.max_candidates = max_candidates
         self.max_steps = max_steps
+        self.confirm_before_buy = confirm_before_buy
 
     @staticmethod
     def _queries(goal: dict) -> list[str]:
@@ -221,6 +227,17 @@ class ConstraintAwarePolicy:
                                     "invalid": snap.invalid,
                                 }
                             )
+                        if self.confirm_before_buy:
+                            return {
+                                "success": False,
+                                "reward": 0.0,
+                                "done": False,
+                                "steps": steps,
+                                "reward_info": None,
+                                "product": asin,
+                                "verdict": verdict,
+                                "pending": True,
+                            }
                         snap = store.add_to_cart()
                         steps.append({"action": "add_to_cart", "invalid": snap.invalid})
                         return {

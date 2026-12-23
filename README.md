@@ -70,9 +70,20 @@ python scripts/check_env.py --webshop-home "X:\webshop"
 python scripts/run_baseline.py --webshop-home "X:\webshop" --goals 10 --seed 42 --out runs/v0.1
 ```
 
-The upstream WebShop checkout is expected at `X:\webshop` (see the guide); the UI
-(`streamlit run app.py`) and the LLM planner land in v0.2, and their runtime dependencies are not pinned
-yet — see the `TODO` in `pyproject.toml`.
+The upstream WebShop checkout is expected at `X:\webshop` (see the guide); the LLM planner lands in
+v0.2, and its runtime dependencies are not pinned yet — see the `TODO` in `pyproject.toml`.
+
+### UI (v0.2)
+
+```powershell
+conda activate webshop
+pip install streamlit
+cd X:\ShopNavigator
+streamlit run app.py
+```
+
+In the sidebar connect the WebShop checkout, load a goal, review (or edit) its constraint checklist,
+run the agent, inspect the evidence, confirm the simulated purchase and replay the run.
 
 ## Team
 

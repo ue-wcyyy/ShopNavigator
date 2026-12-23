@@ -10,11 +10,12 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "TODO" }
 authors = [{ name = "TODO" }]
-# TODO: pin runtime dependencies once the stack is agreed (UI, LLM client, config models).
+# The UI extras (streamlit) are optional; the LLM client arrives with the planner.
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "pyyaml>=6"]
+ui = ["streamlit>=1.40"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/shopnavigator"]

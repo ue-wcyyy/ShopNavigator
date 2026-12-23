@@ -25,7 +25,9 @@ file whenever the team agrees on a new order of work.
   **first version in place 2026-12-21**: searches, verifies attributes / options / price per candidate,
   buys the first passing product or stops with the unmet constraints. Aakash's parser/checker will
   replace the in-policy matching soon.
-- UI: goal entry, editable checklist, status, comparison panel, cart review
+- UI: goal entry, editable checklist, status, comparison panel, cart review — **Streamlit shell in
+  place 2026-12-23** (`app.py`): connect → goal index → editable checklist → run → evidence tables →
+  confirm simulated purchase → replay. Free-text goal awaits the parser.
 - Trace / replay of complete runs — **in place 2026-12-23**: each run is saved as
   `runs/<out>/traces/task-<goal>.json`; `scripts/replay_run.py` re-executes it on a fresh store and
   compares the reward.
