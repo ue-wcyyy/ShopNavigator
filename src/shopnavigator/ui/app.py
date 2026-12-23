@@ -202,7 +202,6 @@ def render() -> None:
                 f"**Selected** `{result.get('product')}` — {product.get('Title', '')}  \n"
                 f"price: {product.get('Price', '?')}"
             )
-            st.json(result.get("verdict") or {})
             if st.button("Confirm simulated purchase"):
                 snap = store.add_to_cart()
                 final = {
@@ -223,6 +222,18 @@ def render() -> None:
                 f"stopped={result.get('stopped', '')}"
             )
 
+        verdict = result.get("verdict") or {}
+        checks = verdict.get("checks") or []
+        if checks:
+            st.markdown("**Constraint checks for the selected candidate**")
+            st.dataframe(
+                [
+                    {"constraint": check.get("constraint"), "ok": bool(check.get("ok"))}
+                    for check in checks
+                ],
+                width="stretch",
+            )
+
         steps = result.get("steps", [])
         if steps:
             rows = [
@@ -231,7 +242,7 @@ def render() -> None:
                     "action": step.get("action"),
                     "arg": step.get("arg", ""),
                     "invalid": bool(step.get("invalid")),
-                    "passes": step.get("passes", ""),
+                    "candidate_ok": step.get("passes", ""),
                     "unmet": ", ".join(step.get("unmet") or []),
                 }
                 for position, step in enumerate(steps, 1)

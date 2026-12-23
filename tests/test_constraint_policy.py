@@ -81,6 +81,11 @@ def test_product_verdict_passes_when_everything_matches() -> None:
     verdict = product_verdict(GOAL, product, price=10.0)
     assert verdict["ok"] is True
     assert verdict["unmet"] == []
+    assert verdict["checks"] == [
+        {"constraint": "attribute:red", "ok": True},
+        {"constraint": "option:color=blue", "ok": True},
+        {"constraint": "price", "ok": True},
+    ]
 
 
 def test_product_verdict_price_limit() -> None:

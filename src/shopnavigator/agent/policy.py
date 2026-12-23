@@ -128,19 +128,30 @@ def product_verdict(goal: dict, product: dict, price: float | None = None) -> di
     """Check a product page against the goal's hard constraints.
 
     Mirrors the rules of WebShop's reward: every goal attribute, every goal option and the price
-    limit must hold. Returns ``{"ok": bool, "unmet": [constraint, ...]}``.
+    limit must hold. Returns ``{"ok", "unmet", "checks"}``: ``checks`` holds one
+    ``{"constraint": ..., "ok": bool}`` entry per hard constraint for the evidence panel.
     """
-    unmet: list[str] = []
+    checks: list[dict] = []
     for attribute in goal.get("attributes") or []:
-        if not _attribute_matched(attribute, product):
-            unmet.append(f"attribute:{attribute}")
+        checks.append(
+            {"constraint": f"attribute:{attribute}", "ok": _attribute_matched(attribute, product)}
+        )
     for name, value in (goal.get("goal_options") or {}).items():
-        if not _option_matched(name, value, product):
-            unmet.append(f"option:{name}={value}")
+        checks.append(
+            {
+                "constraint": f"option:{name}={value}",
+                "ok": _option_matched(name, value, product),
+            }
+        )
     price_upper = float(goal.get("price_upper") or 0)
-    if price_upper and price is not None and price > price_upper:
-        unmet.append("price")
-    return {"ok": not unmet, "unmet": unmet}
+    checks.append(
+        {
+            "constraint": "price",
+            "ok": not (price_upper and price is not None and price > price_upper),
+        }
+    )
+    unmet = [check["constraint"] for check in checks if not check["ok"]]
+    return {"ok": not unmet, "unmet": unmet, "checks": checks}
 
 
 class ConstraintAwarePolicy:

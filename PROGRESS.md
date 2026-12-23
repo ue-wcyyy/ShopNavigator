@@ -8,6 +8,18 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-23 — Evidence panel: per-constraint check table
+
+- **Done:** the step table's `passes` cell was filled only on `open_product` rows (it is the whole
+  candidate verdict, not a per-constraint result), so a passing task showed a single `True`.
+  `product_verdict` now returns `checks` — one `{constraint, ok}` entry per goal attribute, goal
+  option and the price cap — and the UI renders "Constraint checks for the selected candidate" as a
+  table; the step column is renamed `candidate_ok` so its meaning is clear.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** task 327's product now shows 3 attributes + 2 options + price, all
+  `True`; tests pass (43 non-tmp) and ruff is clean.
+- **Next:** rerun the UI; Aakash's checker will replace `product_verdict` and feed the same table.
+
 ### 2026-12-23 — UI dependency: pyarrow 26 refuses NumPy 1.26
 
 - **Done:** the UI failed at `st.dataframe` with `pyarrow requires NumPy 2.0 or newer, found
