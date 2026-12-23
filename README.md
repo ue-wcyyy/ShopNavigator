@@ -77,10 +77,14 @@ v0.2, and its runtime dependencies are not pinned yet — see the `TODO` in `pyp
 
 ```powershell
 conda activate webshop
-pip install streamlit
+pip install streamlit "pyarrow<25"   # pyarrow>=26 needs NumPy 2, WebShop needs NumPy 1.26
 cd X:\ShopNavigator
 streamlit run app.py
 ```
+
+`pyarrow<25` is required because the WebShop environment is pinned to NumPy 1.26 (gym 0.26 and spaCy
+3.7), while pyarrow 26 refuses to import with NumPy 1.x. Streamlit 1.69 already excludes the broken
+`pyarrow==25.0.0`, so `<25` resolves to a working 24.x.
 
 In the sidebar connect the WebShop checkout, load a goal, review (or edit) its constraint checklist,
 run the agent, inspect the evidence, confirm the simulated purchase and replay the run.

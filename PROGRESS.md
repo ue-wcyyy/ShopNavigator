@@ -8,6 +8,19 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-23 — UI dependency: pyarrow 26 refuses NumPy 1.26
+
+- **Done:** the UI failed at `st.dataframe` with `pyarrow requires NumPy 2.0 or newer, found
+  1.26.4`. pyarrow 26 (Oct 2026) dropped NumPy 1.x; its wheel declares no numpy dependency, so pip
+  installed it silently beside numpy 1.26.4 — which gym 0.26 / spaCy 3.7 need. Pinned `pyarrow<25`
+  in the `ui` extra and documented the install command in the README.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** cause confirmed by the traceback and the pyarrow 26 release note; not
+  reproducible in this sandbox (no Streamlit in the webshop env). Fix on the user's machine:
+  `pip install "pyarrow<25"` inside the `webshop` env, then restart `streamlit run app.py`.
+- **Design changes:** `pyproject.toml` `ui = ["streamlit>=1.40", "pyarrow<25"]`.
+- **Next:** rerun the UI flow; then Aakash's parser/checker integration.
+
 ### 2026-12-23 — Streamlit UI shell (SN-005)
 
 - **Done:** implemented the Streamlit UI (`app.py` → `src/shopnavigator/ui/app.py`): sidebar
