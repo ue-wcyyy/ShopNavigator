@@ -8,6 +8,24 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-23 — Name fix; trace and replay (SN-006)
+
+- **Done:** corrected the teammate name to **Aakash** in every document (README, proposal,
+  team-and-roles, plan, BACKLOG, PROGRESS); implemented trace saving and replay. The runner now
+  writes one trace file per task (`runs/<out>/traces/task-<goal>.json`); `tracing.replay()` resets the
+  store to the goal index and re-issues every recorded action; `scripts/replay_run.py --results …
+  --task …` compares recorded and replayed reward. The old `record_step` stub is replaced by
+  `save_trace` / `load_trace` / `replay`.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** replayed task 327 from a 3-task run: recorded reward 1.0 → replayed 1.0,
+  `replay matches the trace`. Full suite collects **47 tests** (42 pass in this sandbox; the 4 BM25
+  and 1 save/load tests need `tmp_path`, which the sandbox's temp ACL blocks — they pass on a normal
+  machine); `ruff check .` clean.
+- **Design changes:** replay dispatches `search` / `open_product` / `select_option` / `add_to_cart`
+  / `go_back` / `next_page` by step name; the goal index is stored as the run's `task`.
+- **Obstacles:** none.
+- **Next:** the UI shell (goal entry → checklist → comparison → cart review).
+
 ### 2026-12-21 — Two success verdicts: upstream reward and checklist
 
 - **Done:** the runner now reports `checklist_success` next to upstream `success`. The

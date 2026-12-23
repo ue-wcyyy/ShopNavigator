@@ -20,6 +20,7 @@ from shopnavigator.agent.policy import ConstraintAwarePolicy, ReactivePolicy
 from shopnavigator.evaluation.metrics import constraint_violations, summarize
 from shopnavigator.simulator.store import Store
 from shopnavigator.simulator.webshop_compat import install, missing_runtime
+from shopnavigator.tracing import save_trace
 
 POLICIES = {"reactive": ReactivePolicy, "constraint_aware": ConstraintAwarePolicy}
 
@@ -108,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     target.write_text(
         json.dumps({"summary": summary, "runs": runs}, indent=2), encoding="utf-8"
     )
+    for run in runs:
+        save_trace(out / "traces" / f"task-{run['task']}.json", run)
 
     print("\n" + "=" * 70)
     print(

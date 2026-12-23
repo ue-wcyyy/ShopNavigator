@@ -26,7 +26,9 @@ file whenever the team agrees on a new order of work.
   buys the first passing product or stops with the unmet constraints. Aakash's parser/checker will
   replace the in-policy matching soon.
 - UI: goal entry, editable checklist, status, comparison panel, cart review
-- Trace / replay of complete runs
+- Trace / replay of complete runs — **in place 2026-12-23**: each run is saved as
+  `runs/<out>/traces/task-<goal>.json`; `scripts/replay_run.py` re-executes it on a fresh store and
+  compares the reward.
 - This is where the B0 direct-LLM comparison becomes meaningful
 
 ## Final — v1.0 (tested product and evidence)
