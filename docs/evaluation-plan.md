@@ -17,6 +17,15 @@
 | False confidence | Confident recommendation when nothing satisfies the constraints | manual review of J2-style tasks |
 | Evidence accuracy | Explanation claims that are not supported by a logged observation | manual review sample |
 
+## Agent input protocol
+
+The policy receives only what a shopper types: the goal's `instruction_text`, parsed by
+`constraints.parser.parse_goal` into budget, product type, labelled options and required attributes.
+The simulator's structured goal fields (`attributes`, `goal_options`, `price_upper`, `query`, `asin`)
+are used to score a run and are never passed to the policy. Until parser part 2 lands, structured
+fields are still fed to the policy; results from that mode are reported separately as a
+*structured-goal upper bound*, never as the headline number.
+
 ## Test sets
 
 | Set | Size | Purpose |

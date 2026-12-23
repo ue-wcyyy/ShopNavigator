@@ -8,6 +8,29 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-23 — Parser review and evaluation fairness (Aakash's point)
+
+- **Done:** ran `parse_goal` against all 6,910 WebShop goals (`scripts/verify_parser.py`): budget
+  **0 mismatches**; 15 goals have no price text (budget `None`, listed as `missing` — correct);
+  options **0 mismatches** after whitespace normalisation, the 30 raw differences are non-breaking
+  spaces in colour names. Parser review: handles "with" inside the description, never guesses a
+  missing budget, tests are clean. Gaps: product type and required attributes are not split out of
+  the description yet, `preferred` stays empty, the description is lowercased.
+- **Fairness:** Aakash is right that the policy reads the simulator's structured goal fields
+  (`query`, `attributes`, `goal_options`, `price_upper`) from `store.goal()`. All of these also
+  appear in `instruction_text` (the query phrase verbatim in 415/415 instruction bodies) and we never
+  use the target `asin`/`name` — so it is not answer leakage, but it does bypass the parser: the 90%
+  is a *structured-goal upper bound*. Feasibility check for a text-only parser: removing the catalog
+  query phrase from the description and splitting the rest on commas / `with` / `for` / `and`
+  recovers the hidden attribute list exactly for **415/415** instructions.
+- **Plan:** headline evaluation passes only `instruction_text` → `parse_goal` → checklist (product
+  type, attributes, options, budget); the structured-goal run stays as an ablation labelled
+  *oracle parse*; the reactive baseline uses the same parsed checklist. Parser part 2 is Aakash's;
+  then Weican adds `--goal-source text` to the runner.
+- **Contributors:** Weican Ye (review), Aakash Reddy (parser).
+- **Next:** Aakash's parser part 2 (product type + attributes, tests on real instructions), then
+  re-run the 10-task pilot in text mode.
+
 ### 2026-12-23 — Merge `aakash/constraint-parser`; branch review
 
 - **Done:** reviewed the two open branches. `aakash/constraint-parser` adds one commit `bd95e41`
