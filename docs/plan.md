@@ -12,8 +12,8 @@ file whenever the team agrees on a new order of work.
 | --- | --- | --- | --- | --- |
 | 1 | `Store` adapter over `WebAgentTextEnv` (`search` / `open_product` / `select_option` / `add_to_cart`, observation + `verbose_info` per action) | Mohammed (script), Weican (adapter) | **done 2026-12-14** (real-env run: baseline 0.444, `--sweep` added) | one task runs end to end through our own API, not upstream's script |
 | 2 | 10 pilot tasks (7 feasible, 2 infeasible, 1 ambiguous) + 5 held out, each with seed and expected outcome from `verbose_info` | Mohammed | todo | every task reproduces in the env; `data/tasks/tasks.json` committed |
-| 3 | Constraint parser: goal text → checklist (budget / required / optional) | Akash | todo | 15 real WebShop goals parsed 10/10; missing budget returns `missing` |
-| 4 | Constraint checker + tests | Akash | todo | pure function; ≥15 unit tests pass alongside the existing 9 |
+| 3 | Constraint parser: goal text → checklist (budget / required / optional) | Aakash | todo | 15 real WebShop goals parsed 10/10; missing budget returns `missing` |
+| 4 | Constraint checker + tests | Aakash | todo | pure function; ≥15 unit tests pass alongside the existing 9 |
 | 5 | Baseline runner + reactive policy (B1) | Weican | **done 2026-12-14** — 10 goals: 1/10 success, mean reward 0.2445, violations 49 | 10 tasks → one table, failures listed |
 | 6 | Proposal v1.0 | Weican | **done 2026-12-14** | [proposal.md](proposal.md) |
 | 7 | Test plan for v0.1 | Weican | **done 2026-12-14** | [v0.1-test-plan.md](v0.1-test-plan.md) |
@@ -23,7 +23,7 @@ file whenever the team agrees on a new order of work.
 
 - Constraint-aware agent (search → compare → validate → buy or explain the blocking constraint) —
   **first version in place 2026-12-21**: searches, verifies attributes / options / price per candidate,
-  buys the first passing product or stops with the unmet constraints. Akash's parser/checker will
+  buys the first passing product or stops with the unmet constraints. Aakash's parser/checker will
   replace the in-policy matching soon.
 - UI: goal entry, editable checklist, status, comparison panel, cart review
 - Trace / replay of complete runs

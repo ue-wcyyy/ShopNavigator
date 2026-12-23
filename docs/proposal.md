@@ -178,7 +178,7 @@ brief: WebShop environment pilot → search and navigation agent → constraint 
 | --- | --- | --- | --- |
 | Weican Ye (leader) | Proposal and docs, agent layer, tracing/evaluation, CI | Integration and review | `docs/proposal.md`, planner/policy/tools, trace format, CI workflow, evaluation report |
 | Mohammed Parvez | Environment: simulator store, catalog, task data, baseline runner | UI | Store and action layer, `data/processed/`, `data/tasks/`, baseline numbers |
-| Akash Reddy | Constraint model: parser, checker, tests | UI, evaluation metrics | `constraints/`, ≥15 unit tests, constraint-aware selection logic |
+| Aakash Reddy | Constraint model: parser, checker, tests | UI, evaluation metrics | `constraints/`, ≥15 unit tests, constraint-aware selection logic |
 
 The split was fixed on 2026-12-06 and is kept in sync with
 [team-and-roles.md](team-and-roles.md); weekly plans and results live in

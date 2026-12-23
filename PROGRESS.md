@@ -46,7 +46,7 @@ changes · obstacles · fixes · links to commits / issues / PRs.
   lower remain unsolvable by this policy.
 - **Fixes:** step accounting, option choice, query recall.
 - **Links:** commit pending.
-- **Next:** trace/replay and the UI; re-run the 40-task comparison once Akash's checker lands.
+- **Next:** trace/replay and the UI; re-run the 40-task comparison once Aakash's checker lands.
 
 ### 2026-12-21 — Constraint-aware run: two policy bugs found and fixed
 
@@ -82,9 +82,9 @@ changes · obstacles · fixes · links to commits / issues / PRs.
   BM25 tests exercise `tmp_path` and are blocked by this sandbox's temp ACLs). `ruff check .` clean.
   **No real-env comparison run yet.**
 - **Design changes:** the policy matches attributes/options/price on the observed product page; this
-  duplicates the core of `constraints/checklist.py`, which Akash owns — swap the helpers for his
+  duplicates the core of `constraints/checklist.py`, which Aakash owns — swap the helpers for his
   checker once it lands (tracked in [docs/plan.md](docs/plan.md)).
-- **Obstacles:** Akash's parser/checker tests are still open; the policy does not depend on them yet.
+- **Obstacles:** Aakash's parser/checker tests are still open; the policy does not depend on them yet.
 - **Fixes:** none.
 - **Links:** commit pending.
 - **Next:** run the 10-goal comparison (`--policy reactive` vs `--policy constraint_aware`), then the
@@ -124,7 +124,7 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 - **Obstacles:** none.
 - **Fixes:** README no longer describes the pre-v0.1 `venv`/`streamlit` path as the primary setup.
 - **Links:** commit pending.
-- **Next:** Mohammed and Akash reproduce the environment from the run guide; then the constraint
+- **Next:** Mohammed and Aakash reproduce the environment from the run guide; then the constraint
   model and the curated 10-task set.
 
 ### 2026-12-14 — First reactive-baseline numbers (L4)
@@ -144,7 +144,7 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 - **Fixes:** none.
 - **Links:** `runs/v0.1/results.json` (git-ignored); commit pending.
 - **Next:** L5 (rerun + `compare_runs.py`), then the curated 10-task set (Mohammed) and the constraint
-  model (Akash); tag `v0.1` once the acceptance checklist passes.
+  model (Aakash); tag `v0.1` once the acceptance checklist passes.
 
 ### 2026-12-14 — Reactive baseline policy and L4 runner
 
@@ -164,7 +164,7 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 - **Fixes:** L4 no longer raises `NotImplementedError`.
 - **Links:** commit pending.
 - **Next:** run `scripts/run_baseline.py --goals 10 --seed 42`, record the table in PROGRESS, then the
-  curated 10-task set (Mohammed) and the constraint model (Akash).
+  curated 10-task set (Mohammed) and the constraint model (Aakash).
 
 ### 2026-12-14 — Store adapter and L3 demo script
 
