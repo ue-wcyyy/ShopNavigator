@@ -8,6 +8,22 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-23 — Merge `aakash/constraint-parser`; branch review
+
+- **Done:** reviewed the two open branches. `aakash/constraint-parser` adds one commit `bd95e41`
+  (budget regex + labelled-option parsing, 4 new tests) on top of the old main; merged into `main`
+  with merge commit `31bb16b` (no conflicts). `Lane-a/action-names-and-doc-fixes` has **no commits**
+  ahead of `main` — nothing to merge. Backlog/plan statuses updated for SN-002/004/005/006.
+- **Contributors:** Aakash Reddy (parser), Weican Ye (review + merge).
+- **Experiments / results:** 52 tests collected; 47 non-`tmp_path` tests pass here, `ruff check .`
+  clean. On a normal machine all 52 should pass.
+- **Review notes:** parser handles `… price lower than N dollars` and `label: value` options,
+  keeps `description`; "with" inside the description is handled by lookahead. Still open:
+  required attributes from the description, soft preferences, and `constraints/checklist.check`
+  (still a stub) — so `product_verdict` in the policy stays for now.
+- **Next:** push `main`; when the checker lands, swap `product_verdict` for `checklist.check` and
+  connect the UI's free-text goal to `parse_goal`.
+
 ### 2026-12-23 — Evidence panel: per-constraint check table
 
 - **Done:** the step table's `passes` cell was filled only on `open_product` rows (it is the whole
