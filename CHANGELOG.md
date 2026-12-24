@@ -42,8 +42,9 @@ Each release must ship a short change log plus a reproducible demonstration or t
 - Simulated WebShop pilot (1,000 products, 6,910 goals), data verification, environment check.
 - `Store` adapter and reactive baseline (B1): 10 goals, seed 42 — 10% success, mean reward 0.2445,
   49 violations.
-- Repeated on a second machine (macOS, 2026-12-23) with the same baseline result; L5 fresh-clone
-  reproduction still pending.
+- Repeated on a second machine (macOS, 2026-12-23) and in a fresh clone (2026-12-24) with the same
+  baseline result; the fresh-clone comparison is `identical: 10 tasks — same success, reward,
+  violations, actions`.
 
 ## [0.2.0] — v0.2 integrated end-to-end workflow — _in progress_
 

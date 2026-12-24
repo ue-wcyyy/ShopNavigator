@@ -8,6 +8,17 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-24 — L5 fresh-clone reproduction passes
+
+- **Done:** a fresh clone of `main` (`X:\_verify\ShopNavigator`) in the webshop conda env: `check_env.py`
+  all PASS, `python -m pytest -q` green, reactive baseline (`--goals 10 --seed 42`) gave
+  **success=10.0%, mean_reward=0.2445, mean_steps=5.20, violations=49**, and
+  `scripts/compare_runs.py` printed `identical: 10 tasks — same success, reward, violations,
+  actions`. Recorded in the v0.1 test plan (L5 row + acceptance checkbox), CHANGELOG and plan.
+- **Contributors:** Weican Ye.
+- **Next:** the remaining v0.1 acceptance blocker is the constraint-checker test set (≥15 tests) from
+  Aakash; then tag `v0.1`.
+
 ### 2026-12-24 — Config loader, hard step/time caps, status docs
 
 - **Done:** implemented `config.load_settings` (reads `configs/default.yaml`, applies

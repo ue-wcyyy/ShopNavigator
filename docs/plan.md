@@ -17,7 +17,7 @@ file whenever the team agrees on a new order of work.
 | 5 | Baseline runner + reactive policy (B1) | Weican | **done 2026-12-14** — 10 goals: 1/10 success, mean reward 0.2445, violations 49 | 10 tasks → one table, failures listed |
 | 6 | Proposal v1.0 | Weican | **done 2026-12-14** | [proposal.md](proposal.md) |
 | 7 | Test plan for v0.1 | Weican | **done 2026-12-14** | [v0.1-test-plan.md](v0.1-test-plan.md) |
-| 8 | Tag `v0.1` | Weican | todo | the acceptance checklist in the test plan passes |
+| 8 | Tag `v0.1` | Weican | L5 fresh-clone rerun passed 2026-12-24; waiting on Aakash's constraint-checker tests (≥15) | the acceptance checklist in the test plan passes |
 
 ## Next task — parser part 2 (SN-002) · Aakash
 
