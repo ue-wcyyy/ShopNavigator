@@ -54,6 +54,21 @@ def connect(webshop_home: str):
     return Store(env), None
 
 
+def _attribute_items(text: str) -> list[str]:
+    """Split the attributes box into clean items.
+
+    One per line, but "a / b" on one line and a trailing " /" are tolerated so a copied list keeps
+    working (the slash is only a separator in the docs, not part of the attribute).
+    """
+    items: list[str] = []
+    for line in text.splitlines():
+        for part in line.split(" / "):
+            cleaned = part.strip().strip("/").strip()
+            if cleaned:
+                items.append(cleaned)
+    return items
+
+
 def _final_from(result: dict, goal: dict) -> dict:
     """Final UI judgement: upstream reward for a WebShop goal, checklist verdict for custom text."""
     reward = float(result.get("reward") or 0.0)
@@ -230,7 +245,7 @@ def render() -> None:
                 key, value = line.split("=", 1)
                 parsed[key.strip()] = value.strip()
         updated = dict(goal)
-        updated["attributes"] = [item.strip() for item in attributes.splitlines() if item.strip()]
+        updated["attributes"] = _attribute_items(attributes)
         updated["goal_options"] = parsed
         updated["price_upper"] = float(budget)
         if query is not None:

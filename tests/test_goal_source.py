@@ -6,6 +6,13 @@ from types import SimpleNamespace
 
 from shopnavigator.agent import goal_source
 from shopnavigator.agent.goal_source import goal_from_text
+from shopnavigator.ui.app import _attribute_items
+
+
+def test_attribute_items_accepts_line_and_slash_separators() -> None:
+    assert _attribute_items(
+        "wash cold /\nmachine wash\nbutton closure / polyester spandex"
+    ) == ["wash cold", "machine wash", "button closure", "polyester spandex"]
 
 
 def test_goal_from_text_uses_only_the_parser() -> None:
