@@ -13,6 +13,7 @@ Both expose ``run(store, goal) -> dict`` so the evaluation runner can swap them.
 
 from __future__ import annotations
 
+import time
 from difflib import SequenceMatcher
 
 
@@ -164,10 +165,13 @@ class ConstraintAwarePolicy:
         max_candidates: int = 50,
         max_steps: int = 260,
         confirm_before_buy: bool = False,
+        timeout_seconds: float | None = None,
     ) -> None:
         self.max_candidates = max_candidates
         self.max_steps = max_steps
         self.confirm_before_buy = confirm_before_buy
+        self.timeout_seconds = timeout_seconds
+        self._deadline: float | None = None
 
     @staticmethod
     def _queries(goal: dict) -> list[str]:
@@ -192,6 +196,10 @@ class ConstraintAwarePolicy:
         steps: list[dict] = []
         rejected: list[dict] = []
         queries = self._queries(goal)
+        self._deadline = (
+            None if self.timeout_seconds is None else time.monotonic() + self.timeout_seconds
+        )
+        saw_results = False
 
         for query in queries:
             if not self._has_budget(store):
@@ -205,6 +213,8 @@ class ConstraintAwarePolicy:
                     "invalid": snap.invalid,
                 }
             )
+            if snap.results:
+                saw_results = True
             if not snap.results:
                 continue
 
@@ -278,15 +288,29 @@ class ConstraintAwarePolicy:
                 if snap.invalid or not snap.results:
                     break
 
-        if not rejected:
+        if not saw_results:
             return self._failed(steps, "no results")
-        result = self._failed(steps, "no candidate satisfies the hard constraints")
-        result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
-        result["rejected"] = rejected
+        if self._time_up():
+            stopped = "time budget reached"
+        elif getattr(store, "steps", 0) >= self.max_steps:
+            stopped = "step budget reached"
+        elif rejected:
+            stopped = "no candidate satisfies the hard constraints"
+        else:
+            stopped = "budget reached before any candidate was checked"
+        result = self._failed(steps, stopped)
+        if rejected:
+            result["best_candidate"] = min(rejected, key=lambda item: len(item["unmet"]))
+            result["rejected"] = rejected
         return result
 
+    def _time_up(self) -> bool:
+        return self._deadline is not None and time.monotonic() >= self._deadline
+
     def _has_budget(self, store: object) -> bool:
-        return getattr(store, "steps", 0) < self.max_steps
+        if getattr(store, "steps", 0) >= self.max_steps:
+            return False
+        return not self._time_up()
 
     @staticmethod
     def _failed(steps: list[dict], reason: str) -> dict:

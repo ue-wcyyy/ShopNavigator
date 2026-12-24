@@ -8,6 +8,24 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-24 — Config loader, hard step/time caps, status docs
+
+- **Done:** implemented `config.load_settings` (reads `configs/default.yaml`, applies
+  `SHOPNAV_MAX_STEPS` / `SHOPNAV_TIMEOUT_SECONDS` / `SHOPNAV_POLICY`, fails loudly on missing or
+  non-positive caps and on navigation-whitelist drift). The runner and UI now pass the config caps
+  into `ConstraintAwarePolicy`; the policy enforces the wall-clock timeout and reports
+  `step budget reached` / `time budget reached` as stop reasons. Added `--config`, `--max-steps`
+  and `--timeout-seconds` to the runner. PyYAML added to `requirements-webshop.txt` and to
+  `check_env`; README, CHANGELOG and the UI sidebar show the caps.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** 63 tests collected; 58 non-`tmp_path` tests pass here; `ruff check .`
+  clean. Real-env rerun not done yet — the webshop env needs `pip install pyyaml` (it previously
+  had no PyYAML).
+- **Design changes:** config is the single source for `max_steps` / `timeout_seconds`; CLI flags and
+  `SHOPNAV_*` override it.
+- **Next:** Aakash's parser part 2 and checker; then `--goal-source text`, UI auto-fill and the
+  40-task evaluation.
+
 ### 2026-12-24 — UI: custom-text goal entry (SN-005, partial)
 
 - **Done:** added a **Custom text** goal source to the Streamlit UI: a typed sentence goes through

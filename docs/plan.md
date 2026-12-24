@@ -40,7 +40,8 @@ reports the structured-goal 90% as an "oracle parse" upper bound only (see
 - Constraint-aware agent (search → compare → validate → buy or explain the blocking constraint) —
   **first version in place 2026-12-21**: searches, verifies attributes / options / price per candidate,
   buys the first passing product or stops with the unmet constraints. Aakash's parser/checker will
-  replace the in-policy matching soon.
+  replace the in-policy matching soon. **Step/time caps from `configs/default.yaml` enforced
+  2026-12-24** (stop reasons `step budget reached` / `time budget reached`).
 - UI: goal entry, editable checklist, status, comparison panel, cart review — **Streamlit shell in
   place 2026-12-23** (`app.py`): connect → editable checklist → run → evidence tables → confirm
   simulated purchase → replay. **Custom-text goal entry in place 2026-12-24**: the sentence goes

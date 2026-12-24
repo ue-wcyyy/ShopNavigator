@@ -91,7 +91,10 @@ def render() -> None:
 
     from shopnavigator.agent.goal_source import goal_from_text
     from shopnavigator.agent.policy import ConstraintAwarePolicy, ReactivePolicy
+    from shopnavigator.config import load_settings
     from shopnavigator.tracing import replay
+
+    settings = load_settings()
 
     st.set_page_config(page_title="ShopNavigator", layout="wide")
     st.title("ShopNavigator")
@@ -126,6 +129,10 @@ def render() -> None:
         st.caption(
             "Set SHOPNAV_WEBSHOP_HOME once to skip the path field. "
             "The store runs upstream WebShop in text mode."
+        )
+        st.caption(
+            f"Caps from configs/default.yaml: max_steps={settings.max_steps}, "
+            f"timeout={settings.timeout_seconds:g}s"
         )
 
     store = state["store"]
@@ -256,8 +263,14 @@ def render() -> None:
 
     st.subheader("3 · Run")
     col_policy, col_confirm = st.columns([2, 3])
+    policies = ["constraint_aware", "reactive"]
     with col_policy:
-        policy_name = st.radio("Policy", ["constraint_aware", "reactive"], horizontal=True)
+        policy_name = st.radio(
+            "Policy",
+            policies,
+            index=policies.index(settings.policy),
+            horizontal=True,
+        )
     with col_confirm:
         confirm = st.checkbox("Ask before the simulated purchase", value=True)
 
@@ -277,7 +290,11 @@ def render() -> None:
                 policy = (
                     ReactivePolicy()
                     if policy_name == "reactive"
-                    else ConstraintAwarePolicy(confirm_before_buy=confirm)
+                    else ConstraintAwarePolicy(
+                        max_steps=settings.max_steps,
+                        timeout_seconds=settings.timeout_seconds,
+                        confirm_before_buy=confirm,
+                    )
                 )
                 result = policy.run(store, goal)
             result["task"] = None if custom else int(state["goal_index"])

@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from shopnavigator.agent.policy import ConstraintAwarePolicy, ReactivePolicy
+from shopnavigator.config import load_settings
 from shopnavigator.evaluation.metrics import constraint_violations, summarize
 from shopnavigator.simulator.store import Store
 from shopnavigator.simulator.webshop_compat import install, missing_runtime
@@ -57,8 +58,25 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="explicit task list JSON (items with goal_index); overrides --goals",
     )
+    parser.add_argument(
+        "--config", default=None, help="settings file (default configs/default.yaml)"
+    )
+    parser.add_argument("--max-steps", type=int, default=None, help="override app.max_steps")
+    parser.add_argument(
+        "--timeout-seconds", type=float, default=None, help="override app.timeout_seconds"
+    )
     parser.add_argument("--out", default="runs/v0.1", help="output directory")
     args = parser.parse_args(argv)
+
+    settings = load_settings(args.config)
+    max_steps = args.max_steps if args.max_steps is not None else settings.max_steps
+    timeout_seconds = (
+        args.timeout_seconds if args.timeout_seconds is not None else settings.timeout_seconds
+    )
+    if max_steps <= 0:
+        parser.error("--max-steps must be positive")
+    if timeout_seconds <= 0:
+        parser.error("--timeout-seconds must be positive")
 
     home = Path(args.webshop_home).expanduser().resolve()
     if not (home / "web_agent_site").is_dir():
@@ -78,10 +96,19 @@ def main(argv: list[str] | None = None) -> int:
 
     env = WebAgentTextEnv(observation_mode="text", num_products=1000)
     store = Store(env)
-    policy = POLICIES[args.policy]()
+    if args.policy == "constraint_aware":
+        policy = ConstraintAwarePolicy(
+            max_steps=max_steps,
+            timeout_seconds=timeout_seconds,
+        )
+    else:
+        policy = ReactivePolicy()
     indices = _load_indices(args, len(env.server.goals))
 
-    print(f"policy={args.policy}  tasks={len(indices)}  seed={args.seed}")
+    print(
+        f"policy={args.policy}  tasks={len(indices)}  seed={args.seed}  "
+        f"max_steps={max_steps}  timeout={timeout_seconds:g}s"
+    )
     print(f"{'#':>3}  {'goal':<60} {'reward':>7} {'success':>8} {'steps':>6}")
 
     runs: list[dict] = []

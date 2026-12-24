@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 DATA_FILES = ("items_shuffle_1000.json", "items_ins_v2_1000.json", "items_human_ins.json")
-MODULES = ("gym", "spacy", "selenium", "flask")
+MODULES = ("gym", "spacy", "selenium", "flask", "yaml")
 
 
 def check(name: str, ok: bool, detail: str = "") -> int:

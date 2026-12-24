@@ -29,3 +29,4 @@ thefuzz==0.22.1
 selenium==4.25.0
 spacy==3.7.5
 gdown>=5.1,<6
+pyyaml>=6

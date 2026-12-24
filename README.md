@@ -8,7 +8,9 @@ evidence behind every decision. The agent must plan from what it actually observ
 opens and the options it selects — instead of recommending a product from model memory. No real
 purchases, no payment data, no commercial accounts.
 
-> **Status:** repository skeleton (`v0.0`), created at project start per course rules.
+> **Status:** `v0.2` in progress (2026-12-24) — `Store`, reactive baseline (v0.1 numbers measured),
+> constraint-aware policy, Streamlit UI with custom-text goal entry, trace/replay and config caps;
+> parser part 2 and the constraint checker are still pending.
 > Weekly log: [PROGRESS.md](PROGRESS.md) · Prioritised tasks: [BACKLOG.md](BACKLOG.md) ·
 > Releases: [CHANGELOG.md](CHANGELOG.md).
 
@@ -32,8 +34,8 @@ Free-form LLM text is never treated as proof of task success — the simulator s
 
 | Tag | Scope | Status |
 | --- | --- | --- |
-| `v0.1` | Simulator feasibility pilot (tiny local store, reproducible tasks) + reactive baseline | planned |
-| `v0.2` | Closed-loop constraint-aware navigation agent + integrated UI (goal → comparison → cart review) | planned |
+| `v0.1` | Simulator feasibility pilot (tiny local store, reproducible tasks) + reactive baseline | measured 2026-12-14; tag pending |
+| `v0.2` | Closed-loop constraint-aware navigation agent + integrated UI (goal → comparison → cart review) | in progress |
 | `v1.0` | 40-task evaluation, 15 hard cases, 5 end-to-end journeys, usability review, final report | planned |
 
 ## Repository map
@@ -70,8 +72,15 @@ python scripts/check_env.py --webshop-home "X:\webshop"
 python scripts/run_baseline.py --webshop-home "X:\webshop" --goals 10 --seed 42 --out runs/v0.1
 ```
 
-The upstream WebShop checkout is expected at `X:\webshop` (see the guide); the LLM planner lands in
-v0.2, and its runtime dependencies are not pinned yet — see the `TODO` in `pyproject.toml`.
+The upstream WebShop checkout is expected at `X:\webshop` (see the guide); the LLM planner is not
+wired in yet (provider decision: Gemini), and its runtime dependencies are not pinned yet — see the
+`TODO` in `pyproject.toml`.
+
+Caps come from `configs/default.yaml` (`app.max_steps` and `app.timeout_seconds`, both required and
+positive) and are enforced by the runner and the UI. Override them per run with `--max-steps` /
+`--timeout-seconds` or the `SHOPNAV_MAX_STEPS` / `SHOPNAV_TIMEOUT_SECONDS` / `SHOPNAV_POLICY`
+environment variables. The loader also rejects a `navigation_whitelist` that differs from
+`ALLOWED_ACTIONS`.
 
 ### UI (v0.2)
 

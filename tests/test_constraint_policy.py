@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from shopnavigator.agent import policy as policy_module
 from shopnavigator.agent.policy import ConstraintAwarePolicy, product_verdict
 
 
@@ -210,3 +211,34 @@ def test_option_match_is_fuzzy_and_selects_the_product_value() -> None:
 
     assert result["success"] is True
     assert ("select_option", "green") in store.calls
+
+
+def test_step_budget_is_enforced() -> None:
+    class CountingStore(FakeStore):
+        def __init__(self, *args, **kwargs) -> None:
+            super().__init__(*args, **kwargs)
+            self.steps = 0
+
+        def search(self, query):
+            self.steps += 1
+            return super().search(query)
+
+    store = CountingStore(
+        {"b000000001": _product("Blue Shoe", ["blue"], {"color": ["blue"]})},
+        prices={"b000000001": 10.0},
+    )
+    result = ConstraintAwarePolicy(max_steps=1).run(store, GOAL)
+
+    assert result["stopped"] == "step budget reached"
+
+
+def test_time_budget_is_enforced(monkeypatch) -> None:
+    ticks = iter([0.0, 0.0, 0.0])
+    monkeypatch.setattr(policy_module.time, "monotonic", lambda: next(ticks, 1000.0))
+    store = FakeStore(
+        {"b000000001": _product("Blue Shoe", ["blue"], {"color": ["blue"]})},
+        prices={"b000000001": 10.0},
+    )
+    result = ConstraintAwarePolicy(timeout_seconds=10.0).run(store, GOAL)
+
+    assert result["stopped"] == "time budget reached"
