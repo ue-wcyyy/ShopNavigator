@@ -8,6 +8,18 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-24 — Plan: Aakash's next task (parser part 2)
+
+- **Done:** recorded SN-002 part 2 in [docs/plan.md](docs/plan.md) and [BACKLOG.md](BACKLOG.md):
+  split the description into `product_type` + required `attributes` (example: "Find me wash cold,
+  machine wash women's suiting & blazers with button closure, polyester spandex, long sleeve …" →
+  type "women's suiting & blazers", attributes ["wash cold", "machine wash", "button closure",
+  "polyester spandex", "long sleeve"]), and add tests using **real WebShop goal strings** (attributes
+  before/after the product type, the "for" form, missing budget, options). Done when 15 real goals
+  parse 10/10.
+- **Next:** Aakash implements part 2 and its tests; then Weican adds `--goal-source text` to the
+  runner and re-runs the 10-task pilot.
+
 ### 2026-12-23 — Parser review and evaluation fairness (Aakash's point)
 
 - **Done:** ran `parse_goal` against all 6,910 WebShop goals (`scripts/verify_parser.py`): budget

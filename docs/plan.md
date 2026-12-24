@@ -12,12 +12,28 @@ file whenever the team agrees on a new order of work.
 | --- | --- | --- | --- | --- |
 | 1 | `Store` adapter over `WebAgentTextEnv` (`search` / `open_product` / `select_option` / `add_to_cart`, observation + `verbose_info` per action) | Mohammed (script), Weican (adapter) | **done 2026-12-14** (real-env run: baseline 0.444, `--sweep` added) | one task runs end to end through our own API, not upstream's script |
 | 2 | 10 pilot tasks (7 feasible, 2 infeasible, 1 ambiguous) + 5 held out, each with seed and expected outcome from `verbose_info` | Mohammed | todo | every task reproduces in the env; `data/tasks/tasks.json` committed |
-| 3 | Constraint parser: goal text → checklist (budget / required / optional) | Aakash | in progress — budget + labelled options merged 2026-12-23 (`bd95e41`, 4 tests); description still whole, soft preferences empty | 15 real WebShop goals parsed 10/10; missing budget returns `missing` |
+| 3 | Constraint parser: goal text → checklist (budget / required / optional) | Aakash | in progress — budget + labelled options merged 2026-12-23 (`bd95e41`, 4 tests); **next: part 2, split the description into product type + attributes, with tests on real goal texts** (see below) | 15 real WebShop goals parsed 10/10; missing budget returns `missing` |
 | 4 | Constraint checker + tests | Aakash | todo | pure function; ≥15 unit tests pass alongside the existing 9 |
 | 5 | Baseline runner + reactive policy (B1) | Weican | **done 2026-12-14** — 10 goals: 1/10 success, mean reward 0.2445, violations 49 | 10 tasks → one table, failures listed |
 | 6 | Proposal v1.0 | Weican | **done 2026-12-14** | [proposal.md](proposal.md) |
 | 7 | Test plan for v0.1 | Weican | **done 2026-12-14** | [v0.1-test-plan.md](v0.1-test-plan.md) |
 | 8 | Tag `v0.1` | Weican | todo | the acceptance checklist in the test plan passes |
+
+## Next task — parser part 2 (SN-002) · Aakash
+
+Example input: "Find me wash cold, machine wash women's suiting & blazers with button closure,
+polyester spandex, long sleeve with color: orange, and size: xx-large, and price lower than 80.00
+dollars".
+
+| Deliverable | Details |
+| --- | --- |
+| `Checklist` fields | add `product_type` → "women's suiting & blazers" and `attributes` → ["wash cold", "machine wash", "button closure", "polyester spandex", "long sleeve"]; keep `budget`, `required`, `preferred`, `missing`, `description` |
+| Tests to add | keep the 4 existing tests; add **real WebShop goal strings** covering attributes before the product type, attributes after it ("with … for …"), a no-price goal (`budget=None`, `missing=["budget"]`) and labelled options |
+| Done when | `parse_goal` splits the description into product type + attributes; 15 real WebShop goal strings parsed 10/10 (row 3 above); the new tests pass |
+
+After this lands, Weican adds `--goal-source text` to the runner, re-runs the 10-task pilot, and
+reports the structured-goal 90% as an "oracle parse" upper bound only (see
+[evaluation-plan.md](evaluation-plan.md) → Agent input protocol).
 
 ## Next — v0.2 (integrated workflow)
 
