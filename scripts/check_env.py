@@ -65,7 +65,16 @@ def main(argv: list[str] | None = None) -> int:
 
     print()
     print("Java is not required (BM25 shim replaces the Lucene index).")
-    print("all checks passed" if failures == 0 else f"{failures} check(s) failed")
+    if failures == 0:
+        print("all checks passed")
+    else:
+        print(f"{failures} check(s) failed")
+        print(f"python used: {sys.executable}")
+        print(
+            "hint: run these checks inside the webshop conda env (Python 3.11). "
+            "If the prompt does not show (webshop), run `conda activate webshop`; "
+            "if conda is not available in this shell, call the env's python.exe directly."
+        )
     return 0 if failures == 0 else 1
 
 
