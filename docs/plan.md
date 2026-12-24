@@ -42,8 +42,12 @@ reports the structured-goal 90% as an "oracle parse" upper bound only (see
   buys the first passing product or stops with the unmet constraints. Aakash's parser/checker will
   replace the in-policy matching soon.
 - UI: goal entry, editable checklist, status, comparison panel, cart review — **Streamlit shell in
-  place 2026-12-23** (`app.py`): connect → goal index → editable checklist → run → evidence tables →
-  confirm simulated purchase → replay. Free-text goal awaits the parser.
+  place 2026-12-23** (`app.py`): connect → editable checklist → run → evidence tables → confirm
+  simulated purchase → replay. **Custom-text goal entry in place 2026-12-24**: the sentence goes
+  through `parse_goal` (budget + labelled options); product type and attributes are typed in the
+  editable checklist until parser part 2 fills them; custom goals are judged by the checklist
+  verdict (the simulator's reward belongs to its own random session goal). Preset WebShop goals
+  still load by index and keep upstream-reward scoring.
 - Trace / replay of complete runs — **in place 2026-12-23**: each run is saved as
   `runs/<out>/traces/task-<goal>.json`; `scripts/replay_run.py` re-executes it on a fresh store and
   compares the reward.

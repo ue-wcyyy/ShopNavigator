@@ -86,8 +86,10 @@ streamlit run app.py
 3.7), while pyarrow 26 refuses to import with NumPy 1.x. Streamlit 1.69 already excludes the broken
 `pyarrow==25.0.0`, so `<25` resolves to a working 24.x.
 
-In the sidebar connect the WebShop checkout, load a goal, review (or edit) its constraint checklist,
-run the agent, inspect the evidence, confirm the simulated purchase and replay the run.
+In the sidebar connect the WebShop checkout. Pick a WebShop goal by index, or choose **Custom text**
+and type a sentence; `parse_goal` fills the budget and labelled options, and you complete (or edit)
+product type and required attributes in the checklist. Then run the agent, inspect the evidence,
+confirm the simulated purchase and replay the run.
 
 ## Team
 

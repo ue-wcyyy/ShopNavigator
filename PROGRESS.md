@@ -8,6 +8,27 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-24 — UI: custom-text goal entry (SN-005, partial)
+
+- **Done:** added a **Custom text** goal source to the Streamlit UI: a typed sentence goes through
+  `parse_goal` (budget + labelled options), the checklist stays editable, and product type /
+  attributes can be typed in until parser part 2 fills them. New adapter
+  `agent/goal_source.py::goal_from_text` reads `product_type`/`attributes` with `getattr`, so it
+  picks them up when `Checklist` gains them. Custom goals run in a fresh simulator session and are
+  judged by the checklist verdict (the simulator reward belongs to its own random goal); replay is
+  offered only for WebShop goals. Also widened the budget widget to 1,000,000 (no-price goals) and
+  made the `candidate_ok` step column text (pyarrow mixed-type warning).
+- **Contributors:** Weican Ye.
+- **Experiments / results:** AppTest (Streamlit's test harness, real webshop env) drove the whole
+  flow: connect → Custom text → Parse goal → fill product type + 5 attributes → Run agent →
+  confirm purchase → "checklist success=True", no exceptions. 55 tests collected; 50 non-`tmp_path`
+  tests pass here; `ruff check .` clean.
+- **Design changes:** `goal_from_text` is the first piece of the text-only mode; the UI uses it
+  instead of the simulator's structured goal for custom sentences.
+- **Obstacles:** parser part 1 leaves the product type and required attributes inside `description`;
+  the UI user fills them by hand for now.
+- **Next:** parser part 2 (Aakash); then UI auto-fill and runner `--goal-source text`.
+
 ### 2026-12-24 — Plan: Aakash's next task (parser part 2)
 
 - **Done:** recorded SN-002 part 2 in [docs/plan.md](docs/plan.md) and [BACKLOG.md](BACKLOG.md):

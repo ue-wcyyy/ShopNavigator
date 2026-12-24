@@ -2,11 +2,13 @@
 
     streamlit run app.py
 
-Flow: connect the WebShop checkout → pick a goal → review / edit its constraint checklist → run the
-agent → inspect the evidence → confirm the simulated purchase → replay the run.
+Flow: connect the WebShop checkout → pick a goal (by index or by typing a sentence) → review / edit
+its constraint checklist → run the agent → inspect the evidence → confirm the simulated purchase →
+replay the run.
 
-A free-text goal box arrives with the constraint parser; until then a goal is chosen by its index in
-the 6,910 WebShop goals, and its structured constraints are shown in the editable checklist.
+A custom sentence is parsed by ``parse_goal``: budget and labelled options are extracted; product
+type and required attributes are still typed in the editable checklist (parser part 2 will fill
+them automatically).
 """
 
 from __future__ import annotations
@@ -52,9 +54,27 @@ def connect(webshop_home: str):
     return Store(env), None
 
 
+def _final_from(result: dict, goal: dict) -> dict:
+    """Final UI judgement: upstream reward for a WebShop goal, checklist verdict for custom text."""
+    reward = float(result.get("reward") or 0.0)
+    custom = goal.get("source") == "text"
+    verdict = result.get("verdict")
+    success = bool((verdict or {}).get("ok")) if custom else reward >= 0.999
+    return {
+        "success": success,
+        "reward": reward,
+        "done": bool(result.get("done")),
+        "reward_info": result.get("reward_info"),
+        "product": result.get("product"),
+        "custom": custom,
+        "verified": bool(verdict),
+    }
+
+
 def render() -> None:
     import streamlit as st
 
+    from shopnavigator.agent.goal_source import goal_from_text
     from shopnavigator.agent.policy import ConstraintAwarePolicy, ReactivePolicy
     from shopnavigator.tracing import replay
 
@@ -68,6 +88,7 @@ def render() -> None:
         "error": None,
         "goal_index": DEFAULT_GOAL_INDEX,
         "goal": None,
+        "goal_id": 0,
         "result": None,
         "final": None,
     }.items():
@@ -98,55 +119,110 @@ def render() -> None:
         return
 
     st.subheader("1 · Goal")
-    col_index, col_text = st.columns([1, 3])
-    with col_index:
-        index = st.number_input(
-            "Goal index (0–6,909)",
-            min_value=0,
-            max_value=6909,
-            value=int(state["goal_index"]),
-            step=1,
+    source = st.radio(
+        "Goal source",
+        ["WebShop goal (index)", "Custom text"],
+        horizontal=True,
+        key="goal_source",
+    )
+    if source == "WebShop goal (index)":
+        col_index, col_text = st.columns([1, 3])
+        with col_index:
+            current_index = state["goal_index"]
+            index = st.number_input(
+                "Goal index (0–6,909)",
+                min_value=0,
+                max_value=6909,
+                value=int(current_index if current_index is not None else DEFAULT_GOAL_INDEX),
+                step=1,
+            )
+            if st.button("Load goal"):
+                with st.spinner("resetting the store …"):
+                    store.reset(goal_index=int(index))
+                    loaded = store.goal()
+                loaded["source"] = "index"
+                state["goal"] = loaded
+                state["goal_index"] = int(index)
+                state["goal_id"] = int(state.get("goal_id", 0)) + 1
+                state["result"] = state["final"] = None
+        with col_text:
+            if state["goal"] and state["goal"].get("source") == "index":
+                st.markdown(
+                    f"**Instruction** — {state['goal'].get('instruction_text', '')}"
+                )
+                st.caption(f"query: {state['goal'].get('query', '')}")
+            else:
+                st.caption("Pick a goal index and press **Load goal**.")
+    else:
+        text = st.text_area(
+            "Describe what you want to buy",
+            height=90,
+            key="custom_goal_text",
+            placeholder="Find me ... with color: ... and price lower than 50.00 dollars",
         )
-        if st.button("Load goal"):
-            with st.spinner("resetting the store …"):
-                store.reset(goal_index=int(index))
-                state["goal"] = store.goal()
-            state["goal_index"] = int(index)
-            state["result"] = state["final"] = None
-    with col_text:
-        if state["goal"]:
+        if st.button("Parse goal"):
+            if not text.strip():
+                st.warning("Type a goal sentence first.")
+            else:
+                state["goal"] = goal_from_text(text)
+                state["goal_index"] = None
+                state["goal_id"] = int(state.get("goal_id", 0)) + 1
+                state["result"] = state["final"] = None
+        if state["goal"] and state["goal"].get("source") == "text":
             st.markdown(f"**Instruction** — {state['goal'].get('instruction_text', '')}")
-            st.caption(f"query: {state['goal'].get('query', '')}")
+            st.caption(
+                "Parsed with `parse_goal`: budget and labelled options come from the sentence; "
+                "product type and required attributes are entered in the checklist below."
+            )
+            if state["goal"].get("description"):
+                st.caption(f"description: {state['goal']['description']}")
         else:
-            st.caption("Pick a goal index and press **Load goal**.")
+            st.caption("Type a goal sentence and press **Parse goal**.")
 
+    expected_source = "text" if source == "Custom text" else "index"
     goal = state["goal"]
-    if not goal:
+    if not goal or goal.get("source") != expected_source:
+        goal = None
+    if goal is None:
         return
 
     st.subheader("2 · Constraint checklist (editable)")
     st.caption("These are the hard constraints the agent verifies on every candidate page.")
+    goal_id = int(state.get("goal_id", 0))
+    query = None
+    if goal.get("source") == "text":
+        query = st.text_input(
+            "Product type / search words",
+            value=str(goal.get("query") or ""),
+            key=f"query_{goal_id}",
+        )
     col_a, col_o, col_p = st.columns([2, 2, 1])
     with col_a:
         attributes = st.text_area(
             "Required attributes — one per line",
             value="\n".join(goal.get("attributes") or []),
             height=130,
+            key=f"attrs_{goal_id}",
         )
     with col_o:
         options = st.text_area(
             "Required options — key=value per line",
             value="\n".join(f"{k}={v}" for k, v in (goal.get("goal_options") or {}).items()),
             height=130,
+            key=f"opts_{goal_id}",
         )
     with col_p:
         budget = st.number_input(
-            "Budget (USD)",
+            "Budget (USD) — 0 = no cap",
             min_value=0.0,
-            max_value=100000.0,
+            max_value=1000000.0,
             value=float(goal.get("price_upper") or 0.0),
             step=1.0,
+            key=f"budget_{goal_id}",
         )
+    if goal.get("source") == "text" and goal.get("missing"):
+        st.caption("Parser could not find: " + ", ".join(goal["missing"]))
+    st.caption("Edits take effect after you press **Apply checklist**.")
     if st.button("Apply checklist"):
         parsed: dict[str, str] = {}
         for line in options.splitlines():
@@ -157,6 +233,8 @@ def render() -> None:
         updated["attributes"] = [item.strip() for item in attributes.splitlines() if item.strip()]
         updated["goal_options"] = parsed
         updated["price_upper"] = float(budget)
+        if query is not None:
+            updated["query"] = query.strip()
         state["goal"] = updated
         state["result"] = state["final"] = None
         st.success("checklist updated — the next run uses it")
@@ -169,25 +247,30 @@ def render() -> None:
         confirm = st.checkbox("Ask before the simulated purchase", value=True)
 
     if st.button("Run agent", type="primary"):
-        with st.spinner("running …"):
-            store.reset(goal_index=int(state["goal_index"]))
-            policy = (
-                ReactivePolicy()
-                if policy_name == "reactive"
-                else ConstraintAwarePolicy(confirm_before_buy=confirm)
+        custom = goal.get("source") == "text"
+        if custom and not (str(goal.get("query") or "").strip() or goal.get("attributes")):
+            st.warning(
+                "For a custom goal, fill in a product type (search words) or at least "
+                "one required attribute before running."
             )
-            result = policy.run(store, state["goal"])
-        result["task"] = int(state["goal_index"])
-        state["result"] = result
-        state["final"] = None
-        if not result.get("pending"):
-            state["final"] = {
-                "success": bool(result.get("success")),
-                "reward": float(result.get("reward") or 0.0),
-                "done": bool(result.get("done")),
-                "reward_info": result.get("reward_info"),
-                "product": result.get("product"),
-            }
+        else:
+            with st.spinner("running …"):
+                if custom:
+                    store.reset()
+                else:
+                    store.reset(goal_index=int(state["goal_index"]))
+                policy = (
+                    ReactivePolicy()
+                    if policy_name == "reactive"
+                    else ConstraintAwarePolicy(confirm_before_buy=confirm)
+                )
+                result = policy.run(store, goal)
+            result["task"] = None if custom else int(state["goal_index"])
+            result["source"] = "text" if custom else "index"
+            state["result"] = result
+            state["final"] = None
+            if not result.get("pending"):
+                state["final"] = _final_from(result, goal)
 
     result = state["result"]
     if result:
@@ -204,23 +287,28 @@ def render() -> None:
             )
             if st.button("Confirm simulated purchase"):
                 snap = store.add_to_cart()
-                final = {
-                    "success": snap.reward >= 0.999,
-                    "reward": float(snap.reward),
-                    "done": bool(snap.done),
+                confirmed = {
+                    **result,
+                    "reward": snap.reward,
+                    "done": snap.done,
                     "reward_info": store.reward_info(),
                     "product": snap.asin,
                 }
+                final = _final_from(confirmed, state["goal"])
                 steps = list(result.get("steps", [])) + [
                     {"action": "add_to_cart", "invalid": snap.invalid}
                 ]
                 state["final"] = final
-                state["result"] = {**result, **final, "steps": steps, "pending": False}
+                state["result"] = {**confirmed, **final, "steps": steps, "pending": False}
         else:
-            st.write(
-                f"success={result.get('success')}  reward={result.get('reward')}  "
-                f"stopped={result.get('stopped', '')}"
-            )
+            if result.get("source") == "text":
+                stopped = result.get("stopped")
+                st.write(f"custom goal · stopped={stopped}" if stopped else "custom goal")
+            else:
+                st.write(
+                    f"success={result.get('success')}  reward={result.get('reward')}  "
+                    f"stopped={result.get('stopped', '')}"
+                )
 
         verdict = result.get("verdict") or {}
         checks = verdict.get("checks") or []
@@ -242,7 +330,11 @@ def render() -> None:
                     "action": step.get("action"),
                     "arg": step.get("arg", ""),
                     "invalid": bool(step.get("invalid")),
-                    "candidate_ok": step.get("passes", ""),
+                    "candidate_ok": (
+                        "yes"
+                        if step.get("passes") is True
+                        else "no" if step.get("passes") is False else ""
+                    ),
                     "unmet": ", ".join(step.get("unmet") or []),
                 }
                 for position, step in enumerate(steps, 1)
@@ -268,13 +360,31 @@ def render() -> None:
     final = state["final"]
     if final:
         st.subheader("5 · Result")
-        st.success(
-            f"success={final['success']}  "
-            f"reward={final['reward']:.4f}  done={final['done']}"
-        )
-        if final.get("reward_info"):
-            st.json(final["reward_info"])
-        if st.button("Replay this run"):
+        if final.get("custom"):
+            if final.get("verified"):
+                st.success(
+                    f"checklist success={final['success']} — "
+                    "every constraint was verified on the purchased product"
+                )
+                st.caption(
+                    "Custom goal: the simulator's reward belongs to its own random session goal "
+                    "and is not used here."
+                )
+            else:
+                st.info(
+                    "Custom goal with the reactive policy — constraints were not verified. "
+                    "Use the constraint-aware policy for a checklist verdict."
+                )
+        else:
+            st.success(
+                f"success={final['success']}  "
+                f"reward={final['reward']:.4f}  done={final['done']}"
+            )
+            if final.get("reward_info"):
+                st.json(final["reward_info"])
+        if final.get("custom"):
+            st.caption("Replay needs a WebShop goal (it compares simulator rewards).")
+        elif st.button("Replay this run"):
             run = dict(state["result"])
             run["task"] = int(state["goal_index"])
             with st.spinner("replaying …"):
