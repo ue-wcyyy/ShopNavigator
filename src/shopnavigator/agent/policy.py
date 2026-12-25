@@ -256,6 +256,7 @@ class ConstraintAwarePolicy:
                                 "steps": steps,
                                 "reward_info": None,
                                 "product": asin,
+                                "title": product.get("Title", ""),
                                 "verdict": verdict,
                                 "pending": True,
                             }
@@ -268,10 +269,18 @@ class ConstraintAwarePolicy:
                             "steps": steps,
                             "reward_info": store.reward_info(),
                             "product": snap.asin,
+                            "title": product.get("Title", ""),
                             "verdict": verdict,
                         }
 
-                    rejected.append({"asin": asin, "unmet": verdict["unmet"], "query": query})
+                    rejected.append(
+                        {
+                            "asin": asin,
+                            "title": product.get("Title", ""),
+                            "unmet": verdict["unmet"],
+                            "query": query,
+                        }
+                    )
                     back = store.go_back()
                     steps.append({"action": "go_back", "invalid": back.invalid})
 

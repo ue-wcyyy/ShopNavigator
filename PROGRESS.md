@@ -8,6 +8,23 @@ changes · obstacles · fixes · links to commits / issues / PRs.
 
 ## Log
 
+### 2026-12-25 — Waiting on Aakash: goal-source switch + candidate comparison panel
+
+- **Done:** added `--goal-source {structured,text}` to the runner: `text` hands the policy
+  `goal_from_text(instruction_text)` only, so it will pick up parser part 2 automatically; the
+  default stays `structured` (upper bound) for now. Results and the summary record the source. The
+  policy now carries product titles for selected and rejected candidates; the UI evidence shows one
+  **Candidate comparison** matrix (all checked candidates × every constraint, ✓/✗, status
+  pending/selected/rejected) instead of separate selected-checks and rejected tables.
+- **Contributors:** Weican Ye.
+- **Experiments / results:** 67 tests collected; 62 non-`tmp_path` tests pass here; `ruff check .`
+  clean. AppTest drove the custom-text flow: the comparison panel renders, confirm →
+  `checklist success=True`, no exceptions.
+- **Blocked:** no branch from Aakash yet on parser part 2 / checker; text-mode numbers wait for
+  those fields.
+- **Next:** review and merge his branch; flip the default to `text` and rerun the 10-task pilot; then
+  the 40-task evaluation once Mohammed's task set exists.
+
 ### 2026-12-24 — L5 fresh-clone reproduction passes
 
 - **Done:** a fresh clone of `main` (`X:\_verify\ShopNavigator`) in the webshop conda env: `check_env.py`

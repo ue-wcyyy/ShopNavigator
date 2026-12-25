@@ -16,6 +16,7 @@ import sys
 import time
 from pathlib import Path
 
+from shopnavigator.agent.goal_source import goal_from_text
 from shopnavigator.agent.policy import ConstraintAwarePolicy, ReactivePolicy
 from shopnavigator.config import load_settings
 from shopnavigator.evaluation.metrics import constraint_violations, summarize
@@ -24,6 +25,13 @@ from shopnavigator.simulator.webshop_compat import install, missing_runtime
 from shopnavigator.tracing import save_trace
 
 POLICIES = {"reactive": ReactivePolicy, "constraint_aware": ConstraintAwarePolicy}
+
+
+def _policy_goal(store_goal: dict, source: str) -> dict:
+    """Return the goal handed to the policy: simulator fields or parser output only."""
+    if source == "text":
+        return goal_from_text(str(store_goal.get("instruction_text") or ""))
+    return store_goal
 
 
 def _load_indices(args: argparse.Namespace, total: int) -> list[int]:
@@ -64,6 +72,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-steps", type=int, default=None, help="override app.max_steps")
     parser.add_argument(
         "--timeout-seconds", type=float, default=None, help="override app.timeout_seconds"
+    )
+    parser.add_argument(
+        "--goal-source",
+        choices=("structured", "text"),
+        default="structured",
+        help=(
+            "structured: simulator goal fields (upper bound); "
+            "text: parse instruction_text only (needs parser part 2 for a full checklist)"
+        ),
     )
     parser.add_argument("--out", default="runs/v0.1", help="output directory")
     args = parser.parse_args(argv)
@@ -107,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"policy={args.policy}  tasks={len(indices)}  seed={args.seed}  "
-        f"max_steps={max_steps}  timeout={timeout_seconds:g}s"
+        f"max_steps={max_steps}  timeout={timeout_seconds:g}s  goal_source={args.goal_source}"
     )
     print(f"{'#':>3}  {'goal':<60} {'reward':>7} {'success':>8} {'steps':>6}")
 
@@ -115,13 +132,15 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     for position, index in enumerate(indices, 1):
         store.reset(goal_index=index)
-        goal = store.goal()
+        store_goal = store.goal()
+        goal = _policy_goal(store_goal, args.goal_source)
         t0 = time.perf_counter()
         result = policy.run(store, goal)
         result["task"] = index
-        result["goal"] = goal.get("instruction_text", "")
+        result["goal"] = store_goal.get("instruction_text", "")
+        result["goal_source"] = args.goal_source
         result["seconds"] = round(time.perf_counter() - t0, 2)
-        result["violations"] = constraint_violations(goal, result.get("reward_info"))
+        result["violations"] = constraint_violations(store_goal, result.get("reward_info"))
         runs.append(result)
         _print_row(position, result)
     elapsed = round(time.perf_counter() - started, 2)
@@ -129,6 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = summarize(runs)
     summary["total_seconds"] = elapsed
     summary["violations"] = sum(run["violations"] for run in runs)
+    summary["goal_source"] = args.goal_source
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

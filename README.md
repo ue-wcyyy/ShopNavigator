@@ -82,6 +82,10 @@ positive) and are enforced by the runner and the UI. Override them per run with 
 environment variables. The loader also rejects a `navigation_whitelist` that differs from
 `ALLOWED_ACTIONS`.
 
+The runner can build the policy's goal from the visible sentence only with `--goal-source text`
+(`instruction_text` → `parse_goal`); the current default `structured` passes the simulator's
+pre-parsed goal fields and is kept as the upper-bound ablation until parser part 2 lands.
+
 ### UI (v0.2)
 
 ```powershell

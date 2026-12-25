@@ -69,6 +69,36 @@ def _attribute_items(text: str) -> list[str]:
     return items
 
 
+def _comparison_rows(result: dict, goal: dict) -> tuple[list[str], list[dict]]:
+    """Build the candidate-comparison matrix (one row per candidate the agent checked)."""
+    constraints = [f"attribute:{item}" for item in goal.get("attributes") or []]
+    constraints += [
+        f"option:{key}={value}" for key, value in (goal.get("goal_options") or {}).items()
+    ]
+    constraints.append("price")
+
+    rows: list[dict] = []
+    verdict = result.get("verdict") or {}
+    if verdict and result.get("product"):
+        status_by_name = {
+            check.get("constraint"): bool(check.get("ok"))
+            for check in verdict.get("checks") or []
+        }
+        row = {"candidate": result.get("product"), "title": result.get("title", "")}
+        for name in constraints:
+            row[name] = "✓" if status_by_name.get(name) else ("✗" if name in status_by_name else "")
+        row["status"] = "pending" if result.get("pending") else "selected"
+        rows.append(row)
+    for item in result.get("rejected") or []:
+        unmet = set(item.get("unmet") or [])
+        row = {"candidate": item.get("asin"), "title": item.get("title", "")}
+        for name in constraints:
+            row[name] = "✗" if name in unmet else "✓"
+        row["status"] = "rejected"
+        rows.append(row)
+    return constraints, rows
+
+
 def _final_from(result: dict, goal: dict) -> dict:
     """Final UI judgement: upstream reward for a WebShop goal, checklist verdict for custom text."""
     reward = float(result.get("reward") or 0.0)
@@ -342,17 +372,10 @@ def render() -> None:
                     f"stopped={result.get('stopped', '')}"
                 )
 
-        verdict = result.get("verdict") or {}
-        checks = verdict.get("checks") or []
-        if checks:
-            st.markdown("**Constraint checks for the selected candidate**")
-            st.dataframe(
-                [
-                    {"constraint": check.get("constraint"), "ok": bool(check.get("ok"))}
-                    for check in checks
-                ],
-                width="stretch",
-            )
+        _, comparison = _comparison_rows(result, state["goal"])
+        if comparison:
+            st.markdown("**Candidate comparison**")
+            st.dataframe(comparison, width="stretch")
 
         steps = result.get("steps", [])
         if steps:
@@ -372,22 +395,6 @@ def render() -> None:
                 for position, step in enumerate(steps, 1)
             ]
             st.dataframe(rows, width="stretch")
-
-        rejected = result.get("rejected") or []
-        if rejected:
-            st.markdown("**Rejected candidates**")
-            st.dataframe(
-                [
-                    {
-                        "#": number,
-                        "asin": item.get("asin"),
-                        "unmet": ", ".join(item.get("unmet") or []),
-                        "query": item.get("query", ""),
-                    }
-                    for number, item in enumerate(rejected, 1)
-                ],
-                width="stretch",
-            )
 
     final = state["final"]
     if final:

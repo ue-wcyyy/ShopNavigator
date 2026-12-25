@@ -41,7 +41,9 @@ reports the structured-goal 90% as an "oracle parse" upper bound only (see
   **first version in place 2026-12-21**: searches, verifies attributes / options / price per candidate,
   buys the first passing product or stops with the unmet constraints. Aakash's parser/checker will
   replace the in-policy matching soon. **Step/time caps from `configs/default.yaml` enforced
-  2026-12-24** (stop reasons `step budget reached` / `time budget reached`).
+  2026-12-24** (stop reasons `step budget reached` / `time budget reached`). **`--goal-source`
+  switch added 2026-12-25** (default `structured`; `text` uses `goal_from_text` and will pick up
+  parser part 2 automatically).
 - UI: goal entry, editable checklist, status, comparison panel, cart review — **Streamlit shell in
   place 2026-12-23** (`app.py`): connect → editable checklist → run → evidence tables → confirm
   simulated purchase → replay. **Custom-text goal entry in place 2026-12-24**: the sentence goes
@@ -52,6 +54,8 @@ reports the structured-goal 90% as an "oracle parse" upper bound only (see
 - Trace / replay of complete runs — **in place 2026-12-23**: each run is saved as
   `runs/<out>/traces/task-<goal>.json`; `scripts/replay_run.py` re-executes it on a fresh store and
   compares the reward.
+- **Candidate comparison panel in place 2026-12-25**: the UI evidence shows one matrix of every
+  checked candidate against every hard constraint (✓/✗) with its status (pending/selected/rejected).
 - This is where the B0 direct-LLM comparison becomes meaningful
 
 ## Final — v1.0 (tested product and evidence)
